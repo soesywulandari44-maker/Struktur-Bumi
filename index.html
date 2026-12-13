@@ -1,0 +1,3560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Maya Geosains: Dinamika Bumi &amp; Gunung Merapi — SMP Negeri 10 Jember</title>
+  <meta name="description" content="Media pembelajaran interaktif berbasis STEM/STEAM untuk IPA &amp; Geografi SMP Kelas 8 dengan Lab Maya 3D-isometrik pergerakan lempeng, patahan, longsor Gunung Merapi, gempa, tsunami, dan ekspor LKPD PDF." />
+  <meta property="og:title" content="Lab Maya Geosains: Dinamika Bumi &amp; Gunung Merapi" />
+  <meta property="og:description" content="Simulasi interaktif pergerakan lempeng, patahan, dan longsor Gunung Merapi untuk siswa SMP Kelas 8 (Fase D) SMP Negeri 10 Jember." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Tipografi ramah siswa SMP (fallback sistem tersedia bila offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- jsPDF & jsPDF-AutoTable versi tetap dari cdnjs.cloudflare.com untuk ekspor PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <style>
+    /* =========================================================================
+       DESAIN VISUAL: CERAH-PLAYFUL, BERNUANSA ALAM & 3 DIMENSI (60-30-10)
+       ========================================================================= */
+    :root {
+      --bg-canvas: #f3f7f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e9f1e7;
+      --bg-sky: #e0f2fe;
+      --text-primary: #14261c;
+      --text-secondary: #3f5749;
+      --text-muted: #607668;
+      --border-hairline: #d4e0d2;
+      --border-strong: #b4c8b2;
+
+      /* Aksen fungsional (10%) */
+      --accent-teal: #0f766e;
+      --accent-teal-hover: #0d5f59;
+      --accent-teal-soft: #ccfbf1;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-amber-soft: #fef3c7;
+      --accent-red: #dc2626;
+      --accent-red-soft: #fee2e2;
+      --accent-blue: #0284c7;
+      --accent-blue-soft: #e0f2fe;
+
+      --shadow-card: 0 10px 26px -10px rgba(20, 38, 28, 0.12), 0 2px 6px -1px rgba(20, 38, 28, 0.05);
+      --shadow-3d: 0 5px 0 #094f49;
+      --shadow-3d-amber: 0 5px 0 #9a5204;
+      --shadow-3d-neutral: 0 4px 0 #c1d0be;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --font-display: 'Outfit', 'Trebuchet MS', system-ui, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --base-font-size: 16px;
+    }
+
+    html.large-text {
+      --base-font-size: 18.5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      font-size: var(--base-font-size);
+      line-height: 1.6;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.09), transparent 34%),
+        radial-gradient(circle at 90% 14%, rgba(2, 132, 199, 0.08), transparent 36%),
+        var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0 0 0.85rem 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tata letak utama */
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 16px 48px;
+    }
+
+    /* Top Bar 3-zona ringkas (tinggi terkontrol agar tidak melebihi batas mobile) */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tombol bergaya 3D ringan */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.14s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-teal);
+      color: #ffffff;
+      box-shadow: var(--shadow-3d);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-teal-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 #094f49;
+    }
+
+    .btn-amber {
+      background: var(--accent-amber);
+      color: #ffffff;
+      box-shadow: var(--shadow-3d-amber);
+    }
+
+    .btn-amber:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-3d-neutral);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-ghost {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-hairline);
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #dce8d9;
+    }
+
+    .btn-danger-ghost {
+      background: #fff5f5;
+      color: var(--accent-red);
+      border-color: #fecaca;
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    /* Bilah Progres & Stepper Misi */
+    .progress-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .progress-stats {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #059669, #0284c7);
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stepper-scroll {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(92px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: #fafcfa;
+      color: var(--text-muted);
+      text-align: left;
+      cursor: pointer;
+      min-height: 54px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: var(--accent-teal);
+      transform: translateY(-1px);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .step-btn.active {
+      background: var(--accent-teal);
+      color: #ffffff;
+      border-color: var(--accent-teal);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+    }
+
+    .step-btn.completed:not(.active) {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .step-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.86;
+    }
+
+    .step-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* Maskot Doctor Soesy Banner */
+    .mascot-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #ffffff 0%, #eef7f1 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mascot-avatar {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #bae6fd 0%, #dcfce7 100%);
+      border: 2px solid #0f766e;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.16);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 16%;
+      display: block;
+    }
+
+    .mascot-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #0f766e;
+      background: linear-gradient(135deg, #fef3c7, #d1fae5);
+    }
+
+    .mascot-speech {
+      flex: 1;
+    }
+
+    .mascot-speaker {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--accent-teal);
+      margin-bottom: 2px;
+    }
+
+    .mascot-text {
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    /* Kartu Tahap Utama */
+    .stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stage-kicker {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-teal);
+      margin-bottom: 4px;
+    }
+
+    .stage-title {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .stage-lead {
+      color: var(--text-secondary);
+      max-width: 72ch;
+      margin-bottom: 20px;
+    }
+
+    /* Grid & Elemen Form (tanpa tag <form>) */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .panel-soft {
+      background: #f8fbf7;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .panel-info {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: #0c4a6e;
+    }
+
+    .panel-warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: #78350f;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-control, .textarea-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea-control {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input-control:focus, .textarea-control:focus, .select-control:focus {
+      outline: none;
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    /* Pilihan kartu interaktif */
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-hairline);
+      background: #ffffff;
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-teal);
+      background: #f5faf7;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--accent-teal);
+      background: #ecfdf5;
+      font-weight: 600;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--accent-emerald);
+      background: #d1fae5;
+      color: #064e3b;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--accent-red);
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+
+    /* Tab & Segmented Control */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--accent-teal);
+      box-shadow: 0 2px 6px rgba(20, 38, 28, 0.08);
+    }
+
+    /* Lab Maya Split Layout */
+    .lab-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .canvas-frame {
+      position: relative;
+      background: linear-gradient(180deg, #dff2ff 0%, #f4f9f4 100%);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    #labCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+    }
+
+    #dataChartCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .slider-row {
+      margin-bottom: 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slider-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-teal);
+      font-size: 0.95rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .readout-box {
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .readout-name {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .readout-num {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+
+    .status-safe {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .status-warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .status-danger {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    /* Tabel Data Simulasi */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Kartu Lencana */
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .badge-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: #fafcfa;
+      text-align: center;
+    }
+
+    .badge-card.earned {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    /* Navigasi Bawah Tahap */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .validation-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .validation-msg.show {
+      display: block;
+    }
+
+    /* Modal Konfirmasi & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #14261c;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Kanvas Konfeti ringan */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    /* Urutkan langkah Misi 2 */
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .order-controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .order-controls button {
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 900px) {
+      .lab-layout, .grid-2, .grid-3, .badge-grid {
+        grid-template-columns: 1fr;
+      }
+      .readout-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 10px 10px 36px;
+      }
+      .stage-card {
+        padding: 16px;
+      }
+      .mascot-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .readout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- TOP BAR 3-ZONA -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="merapiGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f97316"/>
+              <stop offset="45%" stop-color="#57534e"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+          </defs>
+          <polygon points="16,3 29,28 3,28" fill="url(#merapiGrad)"/>
+          <polygon points="16,3 20,11 12,11" fill="#fde047"/>
+          <path d="M5,28 L27,28" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <span>Lab Maya Geosains</span>
+      </div>
+
+      <div class="top-meta" id="headerMeta">
+        <span>SMP Negeri 10 Jember</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>IPA &amp; Geografi Kelas 8</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Fase D (3 JP)</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-ghost" id="btnToggleFont" aria-pressed="false" title="Perbesar ukuran teks">
+          Ukuran Teks: Normal
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnToggleSound" aria-pressed="false" title="Aktifkan atau bisukan efek suara dan musik latar">
+          Suara &amp; Musik: Aktif
+        </button>
+        <button type="button" class="btn btn-danger-ghost" id="btnOpenReset" title="Hapus jawaban dan mulai dari awal">
+          Mulai Ulang
+        </button>
+      </div>
+    </header>
+
+    <!-- BILAH PROGRES & PETA MISI -->
+    <section class="progress-panel" aria-label="Peta dan Progres Misi">
+      <div class="progress-header">
+        <div>
+          <strong id="progressLabel">Tahap 0 dari 8</strong>
+          <span class="top-meta" style="display:inline; margin-left:8px;">
+            <span id="pointsText" class="tabular">0 Poin</span>
+            <span aria-hidden="true">&middot;</span>
+            <span id="badgesText" class="tabular">0/7 Lencana</span>
+          </span>
+        </div>
+        <div class="top-meta" id="studentQuickInfo">Peserta: Belum diisi</div>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <nav class="stepper-scroll" id="stepperNav" aria-label="Navigasi Tahap Misi"></nav>
+    </section>
+
+    <!-- MASKOT DOCTOR SOESY (AHLI GEODESI & GEOGRAFI) -->
+    <aside class="mascot-bar" aria-live="polite">
+      <div class="mascot-avatar">
+        <img
+          class="mascot-photo"
+          src="/assets/aistudio/Potret_Profesional_di_Laboratorium_Geodesi_23f0a8b7.png"
+          alt="Foto Doctor Soesy, Ahli Geodesi dan Geografi Pembimbing"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <span class="mascot-fallback" aria-hidden="true">DS</span>
+      </div>
+      <div class="mascot-speech">
+        <div class="mascot-speaker">Doctor Soesy &middot; Ahli Geodesi &amp; Geografi Pembimbing</div>
+        <p class="mascot-text" id="mascotMessage">Selamat datang di Ekspedisi Geosains bersama Doctor Soesy! Ayo isi identitasmu terlebih dahulu sebelum memulai misi pengamatan Gunung Merapi dan lempeng Nusantara.</p>
+      </div>
+    </aside>
+
+    <!-- KONTEN DINAMIS SETIAP TAHAP -->
+    <main id="stageContainer" class="stage-card"></main>
+  </div>
+
+  <!-- MODAL KONFIRMASI MULAI ULANG (Mengganti window.confirm) -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal-box">
+      <h3 id="resetTitle">Mulai Ulang LKPD?</h3>
+      <p style="color:var(--text-secondary);">Semua isian, data percobaan lab maya, dan skor akan dihapus dari penyimpanan peramban. Tindakan ini tidak dapat dibatalkan.</p>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+        <button type="button" class="btn btn-secondary" id="btnCancelReset">Batal</button>
+        <button type="button" class="btn btn-amber" id="btnConfirmReset">Ya, Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+  <audio
+    id="bgMusic"
+    loop
+    preload="auto"
+    src="/assets/aistudio/USA_For_Africa_-_WE_ARE_THE_WORLD__Karaoke_Version__fec77a7b.mp3"
+  ></audio>
+
+  <script>
+    /* =========================================================================
+       BAGIAN 1: KONFIGURASI GURU (MUDAH DIEDIT)
+       Guru dapat mengubah identitas sekolah, tujuan pembelajaran, parameter
+       simulasi, soal Misi 2, dan soal Evaluasi Misi 7 langsung di objek ini.
+       ========================================================================= */
+    const APP_CONFIG = {
+      schoolName: "SMP Negeri 10 Jember",
+      gradePhase: "SMP Kelas 8 / Fase D",
+      subject: "IPA & Geografi",
+      topic: "Struktur Bumi dan Perkembangannya — Simulasi Gerakan, Patahan, dan Longsor Gunung Merapi",
+      topicSlug: "StrukturBumi_Merapi",
+      duration: "3 JP (± 120 menit)",
+      storageKey: "lkpd_geosains_merapi_smp10jember_v1",
+
+      learningObjectives: [
+        { code: "6.1", text: "Mendeskripsikan karakteristik lapisan-lapisan penyusun Bumi." },
+        { code: "6.2", text: "Menganalisis hubungan pergerakan lempeng dengan fenomena geologi (gunung api, patahan, dan longsor lereng)." },
+        { code: "6.3", text: "Menjelaskan proses terjadinya gempa bumi dan tsunami." },
+        { code: "6.4", text: "Merancang kampanye tindakan mitigasi bencana." }
+      ],
+
+      stages: [
+        { id: 0, short: "Identitas", title: "Pembuka & Identitas Siswa" },
+        { id: 1, short: "Misi 1", title: "Misi 1 · Temukan Masalah" },
+        { id: 2, short: "Misi 2", title: "Misi 2 · Pelajari Konsep" },
+        { id: 3, short: "Misi 3", title: "Misi 3 · Lab Maya 3D" },
+        { id: 4, short: "Misi 4", title: "Misi 4 · Olah Data" },
+        { id: 5, short: "Misi 5", title: "Misi 5 · Rancang Solusi" },
+        { id: 6, short: "Misi 6", title: "Misi 6 · Simpulkan" },
+        { id: 7, short: "Misi 7", title: "Misi 7 · Evaluasi" },
+        { id: 8, short: "Rekap PDF", title: "Rekap, Lencana & Unduh PDF" }
+      ],
+
+      mascotMessages: [
+        "Halo Tim Geosains SMP Negeri 10 Jember! Lengkapi identitasmu dulu agar laporan LKPD PDF-mu tercatat rapi.",
+        "Perhatikan fenomena di Pulau Jawa: ada Gunung Merapi, patahan aktif, dan zona subduksi selatan Jawa. Tuliskan pertanyaan dan dugaan awalmu!",
+        "Pelajari struktur lapisan Bumi dari kerak hingga inti dalam, lalu selesaikan tantangan menjodohkan dan mengurutkan proses gempa-tsunami!",
+        "Selamat datang di Lab Maya 3D! Ubah laju lempeng, kemiringan lereng Merapi, hujan, dan lokasi patahan. Jalankan simulasi dan rekam minimal 3 percobaan!",
+        "Sekarang waktunya membaca pola grafik dari data simulasi yang kamu rekam sendiri. Cari batas aman sebelum lereng Merapi mengalami longsor!",
+        "Jadilah insinyur sekaligus komunikator bencana! Rancang solusi teknis penahan longsor dan buat kampanye mitigasi untuk warga sekolah.",
+        "Bandingkan hasil lab dengan dugaan awalmu di Misi 1. Apa hubungan nyata konsep ini bagi wilayah Jawa Timur dan Indonesia?",
+        "Tantangan terakhir sebelum rekap! Gunakan pemahamanmu dari lab maya untuk menjawab 4 soal evaluasi. Tersedia petunjuk bertingkat jika kamu ragu.",
+        "Luar biasa! Kamu telah menuntaskan seluruh misi ekspedisi geosains. Periksa rangkumanmu dan unduh hasil LKPD sebagai dokumen PDF!"
+      ],
+
+      // Data Lapisan Bumi (TP 6.1)
+      earthLayers: [
+        {
+          id: "kerak",
+          name: "Kerak Bumi (Crust)",
+          depth: "± 5 – 70 km",
+          state: "Padat, kaku, dan rapuh",
+          temp: "± 0 – 1.000 °C",
+          desc: "Lapisan terluar tempat kita tinggal. Terdiri atas kerak benua (granitik, lebih tebal) dan kerak samudera (basaltik, lebih padat). Kerak bersama bagian atas mantel membentuk litosfer yang terpecah menjadi lempeng-lempeng tektonik."
+        },
+        {
+          id: "mantel",
+          name: "Mantel Bumi (Mantle)",
+          depth: "± 70 – 2.900 km",
+          state: "Padat namun bersifat plastis (dapat mengalir sangat lambat)",
+          temp: "± 1.000 – 3.700 °C",
+          desc: "Lapisan terbesar (±84% volume Bumi). Catatan penting: Mantel BUKAN lautan magma cair seluruhnya! Pada bagian astenosfer, batuan padat bersuhu tinggi mengalir sangat lambat akibat arus konveksi panas, yang menggerakkan lempeng di atasnya."
+        },
+        {
+          id: "inti_luar",
+          name: "Inti Luar (Outer Core)",
+          depth: "± 2.900 – 5.150 km",
+          state: "Cair (logam besi & nikel meleleh)",
+          temp: "± 3.700 – 5.000 °C",
+          desc: "Tersusun atas besi dan nikel cair. Aliran konveksi logam cair bermuatan ini menghasilkan medan magnet Bumi yang melindungi atmosfer dari angin matahari."
+        },
+        {
+          id: "inti_dalam",
+          name: "Inti Dalam (Inner Core)",
+          depth: "± 5.150 – 6.370 km",
+          state: "Padat",
+          temp: "± 5.000 – 6.000 °C",
+          desc: "Meskipun suhunya sangat tinggi, tekanan dari seluruh lapisan di atasnya sangat besar sehingga besi dan nikel tetap memadat di pusat Bumi."
+        }
+      ],
+
+      // Mini-kuis menjodohkan lapisan Bumi (Misi 2)
+      layerQuizItems: [
+        {
+          id: "lq1",
+          clue: "Tersusun dari besi dan nikel cair, serta berperan menghasilkan medan magnet Bumi.",
+          answer: "inti_luar"
+        },
+        {
+          id: "lq2",
+          clue: "Lapisan terluar yang kaku dan terpecah menjadi lempeng benua serta lempeng samudera.",
+          answer: "kerak"
+        },
+        {
+          id: "lq3",
+          clue: "Berwujud padat namun plastis; arus konveksi panasnya mendorong pergerakan lempeng tektonik.",
+          answer: "mantel"
+        },
+        {
+          id: "lq4",
+          clue: "Lapisan terdalam yang tetap berwujud padat akibat tekanan yang sangat ekstrem.",
+          answer: "inti_dalam"
+        }
+      ],
+
+      // Urutan proses gempa & tsunami (Misi 2)
+      tsunamiCorrectOrder: [
+        { id: "s1", text: "Lempeng samudera menumbuk dan menyusup ke bawah lempeng benua (subduksi), sehingga tegangan terus menumpuk." },
+        { id: "s2", text: "Tegangan melampaui kekuatan batuan; patahan dasar laut bergerak tiba-tiba dan memicu gempa bumi." },
+        { id: "s3", text: "Pergeseran vertikal dasar laut mendorong kolom air laut di atasnya naik secara mendadak." },
+        { id: "s4", text: "Gelombang tsunami menjalar cepat ke segala arah dan meninggi saat memasuki pantai yang dangkal." }
+      ],
+
+      // Parameter simulasi Lab Maya (Misi 3)
+      simParams: {
+        plateSpeed: { min: 2, max: 10, step: 1, default: 6, unit: "cm/tahun" },
+        slopeAngle: { min: 15, max: 55, step: 5, default: 35, unit: "°" },
+        rainSaturation: { min: 0, max: 100, step: 10, default: 40, unit: "%" },
+        minRecordsRequired: 3
+      },
+
+      // Strategi mitigasi (Misi 5)
+      mitigationStrategies: [
+        { id: "terasering", label: "Terasering lereng & penanaman vegetasi berakar kuat (memperbesar gaya penahan lereng)" },
+        { id: "drainase", label: "Saluran drainase lereng vulkanik (mengurangi kejenuhan air tanah saat hujan lebat)" },
+        { id: "ews_merapi", label: "Sistem peringatan dini (EWS), sirene, dan peta Kawasan Rawan Bencana (KRB) Merapi" },
+        { id: "tahan_gempa", label: "Penguatan konstruksi bangunan tahan gempa dan penataan ruang menjauhi jalur sesar aktif" },
+        { id: "jalur_tsunami", label: "Rambu jalur evakuasi tsunami & tempat evakuasi sementara di dataran tinggi (seperti pesisir selatan Jember)" }
+      ],
+
+      // Soal Evaluasi Akhir (Misi 7) — Mencakup TP 6.1, 6.2, 6.3, 6.4
+      evaluationQuestions: [
+        {
+          id: "ev1",
+          tp: "TP 6.1",
+          question: "Manakah pernyataan yang paling tepat mengenai karakteristik mantel Bumi?",
+          options: [
+            "Mantel Bumi seluruhnya berupa lautan magma cair seperti lava di puncak gunung api.",
+            "Mantel Bumi sebagian besar padat namun bersifat plastis sehingga dapat mengalir sangat lambat melalui arus konveksi.",
+            "Mantel Bumi adalah lapisan paling tipis dan paling dingin di antara semua lapisan Bumi.",
+            "Mantel Bumi hanya terdapat di bawah samudera dan tidak ada di bawah benua."
+          ],
+          correctIndex: 1,
+          hints: [
+            "Petunjuk 1: Ingat kembali penjelasan di Misi 2 tentang wujud mantel Bumi.",
+            "Petunjuk 2: Lapisan ini memiliki arus konveksi panas lambat yang mampu menggerakkan lempeng di atasnya."
+          ],
+          explanation: "Mantel Bumi sebagian besar terdiri dari batuan padat bersuhu tinggi yang bersifat plastis (dapat mengalir sangat lambat), bukan lautan magma cair seluruhnya. Arus konveksi di mantel inilah yang menggerakkan lempeng tektonik."
+        },
+        {
+          id: "ev2",
+          tp: "TP 6.2",
+          question: "Berdasarkan simulasi Lab Maya pada lereng Gunung Merapi, kombinasi kondisi manakah yang paling menurunkan Faktor Keamanan (FK) hingga memicu longsor?",
+          options: [
+            "Lereng landai (15°), kondisi tanah kering (0%), dan tidak ada getaran gempa.",
+            "Lereng curam (50°), kejenuhan air hujan tinggi (90%), dan disertai getaran gempa dari patahan.",
+            "Lereng landai (20°) dengan vegetasi lebat dan saluran drainase yang baik.",
+            "Pergerakan lempeng sangat lambat pada dataran rata tanpa hujan."
+          ],
+          correctIndex: 1,
+          hints: [
+            "Petunjuk 1: Longsor terjadi ketika gaya pendorong melebihi gaya penahan lereng (FK < 1,00).",
+            "Petunjuk 2: Sudut lereng besar memperbesar gaya dorong gravitasi, sedangkan air hujan menurunkan gesekan batuan."
+          ],
+          explanation: "Kemiringan lereng yang curam memperbesar komponen gaya berat sejajar lereng, guncangan gempa menambah gaya dorong, dan kejenuhan air tinggi mengurangi gesekan serta kohesi antarbutir tanah sehingga FK turun di bawah 1,00 dan terjadilah longsor."
+        },
+        {
+          id: "ev3",
+          tp: "TP 6.3",
+          question: "Mengapa gempa yang berpusat di zona subduksi dasar laut berpotensi menimbulkan tsunami, sedangkan gempa di patahan darat jauh dari laut tidak?",
+          options: [
+            "Karena gempa di dasar laut selalu menimbulkan angin topan di permukaan laut.",
+            "Karena pergeseran vertikal patahan di dasar laut mendorong kolom air laut ke atas secara mendadak.",
+            "Karena air laut menyerap panas dari inti Bumi sehingga mendidih menjadi gelombang.",
+            "Karena gempa di darat tidak menghasilkan gelombang seismik sama sekali."
+          ],
+          correctIndex: 1,
+          hints: [
+            "Petunjuk 1: Pikirkan medium apa yang terdorong saat patahan bergeser di dasar laut.",
+            "Petunjuk 2: Bandingkan hasil percobaan 'Patahan Darat' vs 'Patahan Dasar Laut' pada Lab Maya Misi 3."
+          ],
+          explanation: "Tsunami terjadi ketika patahan di dasar laut mengalami pergeseran vertikal secara mendadak akibat gempa tektonik kuat dan dangkal, sehingga kolom air laut di atasnya ikut terdorong naik dan membentuk gelombang menjalar."
+        },
+        {
+          id: "ev4",
+          tp: "TP 6.4",
+          question: "Saat terjadi gempa bumi kuat ketika siswa berada di ruang kelas lantai 1 dan setelah guncangan mereda terdengar peringatan dini tsunami di daerah pesisir, urutan tindakan mitigasi yang paling tepat adalah...",
+          options: [
+            "Berlari ke tepi pantai untuk melihat air laut surut, lalu merekam video.",
+            "Melindungi kepala di bawah meja yang kokoh saat guncangan (Drop-Cover-Hold On), lalu segera mengevakuasi diri ke dataran tinggi melalui jalur evakuasi setelah guncangan berhenti.",
+            "Tetap diam di dalam gedung bertingkat sambil menunggu gelombang datang.",
+            "Menggunakan lift sekolah untuk naik ke lantai paling atas tanpa memperhatikan retakan bangunan."
+          ],
+          correctIndex: 1,
+          hints: [
+            "Petunjuk 1: Utamakan keselamatan dari reruntuhan saat gempa berlangsung, lalu jauhi zona bahaya tsunami.",
+            "Petunjuk 2: Prinsip mitigasi gempa adalah 'Merunduk, Berlindung, Bertahan' sebelum evakuasi ke tempat tinggi."
+          ],
+          explanation: "Saat gempa berlangsung, lindungi kepala dan tubuh di bawah meja kokoh menjauhi kaca (Drop-Cover-Hold On). Setelah guncangan mereda, segera keluar menuju titik kumpul aman dan dataran tinggi jika ada potensi tsunami."
+        }
+      ]
+    };
+
+    /* =========================================================================
+       BAGIAN 2: STATE APLIKASI & PENYIMPANAN OTOMATIS (localStorage)
+       ========================================================================= */
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function createInitialState() {
+      return {
+        currentStage: 0,
+        unlockedStage: 0,
+        soundEnabled: true,
+        largeText: false,
+        student: {
+          name: "",
+          kelas: "",
+          absen: "",
+          date: getTodayISO()
+        },
+        misi1: {
+          question: "",
+          hypothesis: "",
+          earlyPrediction: ""
+        },
+        misi2: {
+          activeLayerId: "kerak",
+          activePlateTab: "konvergen",
+          exploredLayers: ["kerak"],
+          layerAnswers: { lq1: "", lq2: "", lq3: "", lq4: "" },
+          layerChecked: false,
+          layerScore: 0,
+          tsunamiOrder: ["s2", "s4", "s1", "s3"],
+          orderChecked: false,
+          orderCorrect: false
+        },
+        misi3: {
+          plateSpeed: APP_CONFIG.simParams.plateSpeed.default,
+          slopeAngle: APP_CONFIG.simParams.slopeAngle.default,
+          rainSaturation: APP_CONFIG.simParams.rainSaturation.default,
+          faultType: "darat",
+          records: [],
+          varBebas: "",
+          varTerikat: "",
+          varKontrol: "",
+          observationNote: ""
+        },
+        misi4: {
+          patternSlope: "",
+          patternFault: ""
+        },
+        misi5: {
+          strategies: [],
+          scientificReason: "",
+          impactPrediction: "",
+          campaignTitle: "",
+          actionPre: "",
+          actionDuring: "",
+          actionPost: ""
+        },
+        misi6: {
+          hypothesisReview: "",
+          dailyConnection: "",
+          confidenceRating: "",
+          reflectionText: ""
+        },
+        misi7: {
+          answers: { ev1: null, ev2: null, ev3: null, ev4: null },
+          hintsShown: { ev1: 0, ev2: 0, ev3: 0, ev4: 0 },
+          submitted: false,
+          score: 0
+        }
+      };
+    }
+
+    let appState = createInitialState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(appState));
+      } catch (err) {
+        // Abaikan jika penyimpanan peramban dibatasi
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(APP_CONFIG.storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          const fresh = createInitialState();
+          appState = {
+            ...fresh,
+            ...parsed,
+            student: { ...fresh.student, ...(parsed.student || {}) },
+            misi1: { ...fresh.misi1, ...(parsed.misi1 || {}) },
+            misi2: { ...fresh.misi2, ...(parsed.misi2 || {}) },
+            misi3: { ...fresh.misi3, ...(parsed.misi3 || {}) },
+            misi4: { ...fresh.misi4, ...(parsed.misi4 || {}) },
+            misi5: { ...fresh.misi5, ...(parsed.misi5 || {}) },
+            misi6: { ...fresh.misi6, ...(parsed.misi6 || {}) },
+            misi7: { ...fresh.misi7, ...(parsed.misi7 || {}) }
+          };
+        }
+      } catch (err) {
+        appState = createInitialState();
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 3: EFEK SUARA WEBAUDIO, MUSIK LATAR (BACKSOUND), TOAST & KONFETI
+       ========================================================================= */
+    let audioCtx = null;
+    const BGM_TARGET_VOLUME = 0.28;
+    let bgmFadeTimer = null;
+    let bgmDuckTimer = null;
+    let bgmGestureHooked = false;
+
+    function fadeBgMusicTo(audioEl, targetVol, onDone) {
+      if (bgmFadeTimer) clearInterval(bgmFadeTimer);
+      const startVol = audioEl.volume;
+      const steps = 10;
+      let step = 0;
+      bgmFadeTimer = setInterval(() => {
+        step += 1;
+        const ratio = step / steps;
+        audioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * ratio));
+        if (step >= steps) {
+          clearInterval(bgmFadeTimer);
+          bgmFadeTimer = null;
+          if (onDone) onDone();
+        }
+      }, 45);
+    }
+
+    function hookBgMusicFirstGesture() {
+      if (bgmGestureHooked) return;
+      bgmGestureHooked = true;
+      const resumeOnGesture = () => {
+        bgmGestureHooked = false;
+        document.removeEventListener("pointerdown", resumeOnGesture);
+        document.removeEventListener("keydown", resumeOnGesture);
+        syncBackgroundMusic();
+      };
+      document.addEventListener("pointerdown", resumeOnGesture, { once: true });
+      document.addEventListener("keydown", resumeOnGesture, { once: true });
+    }
+
+    function syncBackgroundMusic(resetTrack = false) {
+      const bgMusic = document.getElementById("bgMusic");
+      if (!bgMusic) return;
+      if (resetTrack) {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+        bgMusic.volume = 0;
+        return;
+      }
+      // Musik latar diputar mulai Misi 1 (currentStage >= 1) sampai misi selesai (tahap 1–8) secara looping
+      const shouldPlay = appState.soundEnabled && appState.currentStage >= 1;
+      if (shouldPlay) {
+        bgMusic.loop = true;
+        if (bgMusic.paused) {
+          bgMusic.volume = 0.04;
+          const playPromise = bgMusic.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise
+              .then(() => fadeBgMusicTo(bgMusic, BGM_TARGET_VOLUME))
+              .catch(() => {
+                hookBgMusicFirstGesture();
+              });
+          } else {
+            fadeBgMusicTo(bgMusic, BGM_TARGET_VOLUME);
+          }
+        } else if (!bgmDuckTimer && Math.abs(bgMusic.volume - BGM_TARGET_VOLUME) > 0.03) {
+          fadeBgMusicTo(bgMusic, BGM_TARGET_VOLUME);
+        }
+      } else if (!bgMusic.paused) {
+        fadeBgMusicTo(bgMusic, 0, () => bgMusic.pause());
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = "sine") {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // WebAudio tidak tersedia
+      }
+    }
+
+    function playSuccessChime() {
+      const bgMusic = document.getElementById("bgMusic");
+      if (bgMusic && !bgMusic.paused && appState.soundEnabled) {
+        if (bgmDuckTimer) clearTimeout(bgmDuckTimer);
+        bgMusic.volume = 0.13;
+        bgmDuckTimer = setTimeout(() => {
+          bgmDuckTimer = null;
+          if (appState.soundEnabled && appState.currentStage >= 1 && !bgMusic.paused) {
+            fadeBgMusicTo(bgMusic, BGM_TARGET_VOLUME);
+          }
+        }, 420);
+      }
+      playTone(523.25, 0.1, "triangle");
+      setTimeout(() => playTone(659.25, 0.14, "triangle"), 90);
+      setTimeout(() => playTone(783.99, 0.2, "triangle"), 180);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.add("show");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.remove("show"), 2600);
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#0f766e", "#059669", "#f59e0b", "#0284c7", "#f97316"];
+      const particles = Array.from({ length: 48 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        size: 6 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 0
+      }));
+
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life++;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        });
+        frame++;
+        if (frame < 85) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================================================================
+       BAGIAN 4: MODEL ILMIAH / MATEMATIS LAB MAYA
+       =========================================================================
+       Model ini disederhanakan untuk jenjang SMP Kelas 8 (satuan konsisten):
+       1. Pergeseran kumulatif 100 tahun: delta_d (m) = laju_lempeng (cm/thn) * 1.0
+       2. Indeks Magnitudo Simulasi:
+          M_sim = 5.2 + 1.1 * log10(delta_d + 1) + faktorPatahan
+          (faktorPatahan = 0.25 untuk darat dangkal, 0.75 untuk subduksi laut)
+       3. Percepatan getaran permukaan simulasi (m/s^2):
+          a_gempa = 0.15 * 10^(0.35 * (M_sim - 5.0))
+       4. Kestabilan Lereng Merapi (Bidang Miring + Pengaruh Hujan & Gempa):
+          g = 9.8 m/s^2
+          F_dorong = sin(theta) + (a_gempa / g) * cos(theta)
+          mu_ef = 0.65 * (1 - 0.45 * (W / 100))
+          c_rel = 0.22 * (1 - 0.50 * (W / 100))
+          F_tahan = c_rel + mu_ef * cos(theta)
+          FK = F_tahan / F_dorong
+          Jika FK < 1.00 -> Longsor terjadi; V_longsor = (1.05 - FK) * sin(theta) * 120 ribu m^3
+       5. Potensi Tinggi Gelombang Tsunami Simulasi di Pantai Landai (m):
+          Jika faultType === 'laut' dan M_sim >= 6.5:
+          H_tsunami = min(12.0, 0.8 * delta_d * max(0, M_sim - 6.2))
+          Selain itu: H_tsunami = 0.0 m
+       ========================================================================= */
+    function computeSimulation(params) {
+      const v = Number(params.plateSpeed);
+      const thetaDeg = Number(params.slopeAngle);
+      const thetaRad = (thetaDeg * Math.PI) / 180;
+      const W = Number(params.rainSaturation);
+      const faultType = params.faultType === "laut" ? "laut" : "darat";
+
+      const deltaD = Number((v * 1.0).toFixed(1));
+      const faultBonus = faultType === "laut" ? 0.75 : 0.25;
+      const magnitude = Number((5.2 + 1.1 * Math.log10(deltaD + 1) + faultBonus).toFixed(2));
+      const accel = Number((0.15 * Math.pow(10, 0.35 * (magnitude - 5.0))).toFixed(2));
+
+      const g = 9.8;
+      const fPush = Math.sin(thetaRad) + (accel / g) * Math.cos(thetaRad);
+      const muEff = 0.65 * (1 - 0.45 * (W / 100));
+      const cRel = 0.22 * (1 - 0.5 * (W / 100));
+      const fResist = cRel + muEff * Math.cos(thetaRad);
+
+      const fk = Number((fResist / fPush).toFixed(2));
+
+      let slopeStatus = "Aman (Stabil)";
+      let statusTone = "safe";
+      if (fk < 1.0) {
+        slopeStatus = "Longsor Terjadi!";
+        statusTone = "danger";
+      } else if (fk < 1.25) {
+        slopeStatus = "Waspada (Rawan Retak)";
+        statusTone = "warn";
+      }
+
+      const landslideVolume = fk < 1.0
+        ? Number(((1.05 - fk) * Math.sin(thetaRad) * 120).toFixed(1))
+        : 0.0;
+
+      let tsunamiHeight = 0.0;
+      if (faultType === "laut" && magnitude >= 6.5) {
+        tsunamiHeight = Number(Math.min(12.0, 0.8 * deltaD * Math.max(0, magnitude - 6.2)).toFixed(1));
+      }
+
+      return {
+        plateSpeed: v,
+        slopeAngle: thetaDeg,
+        rainSaturation: W,
+        faultType,
+        deltaD,
+        magnitude,
+        accel,
+        fk,
+        slopeStatus,
+        statusTone,
+        landslideVolume,
+        tsunamiHeight
+      };
+    }
+
+    /* =========================================================================
+       BAGIAN 5: VALIDASI TAHAP, GAMIFIKASI & LENCANA
+       ========================================================================= */
+    function isStageValid(stageId) {
+      const s = appState;
+      switch (stageId) {
+        case 0:
+          if (!s.student.name.trim() || s.student.name.trim().length < 2) {
+            return "Tuliskan nama lengkapmu terlebih dahulu.";
+          }
+          if (!s.student.kelas.trim()) {
+            return "Isi kelasmu (misalnya 8A) sebelum melanjutkan.";
+          }
+          if (!s.student.absen.trim()) {
+            return "Isi nomor absenmu terlebih dahulu.";
+          }
+          return true;
+
+        case 1:
+          if (s.misi1.question.trim().length < 10) {
+            return "Tuliskan minimal satu pertanyaan penyelidikan yang jelas (minimal 10 karakter).";
+          }
+          if (s.misi1.hypothesis.trim().length < 15) {
+            return "Tuliskan dugaan awalmu tentang hubungan lempeng, kemiringan lereng, dan hujan (minimal 15 karakter).";
+          }
+          if (!s.misi1.earlyPrediction) {
+            return "Pilih salah satu prediksi awal faktor tercepat penurun kestabilan lereng.";
+          }
+          return true;
+
+        case 2:
+          if (s.misi2.exploredLayers.length < 4) {
+            return "Klik dan pelajari keempat lapisan Bumi pada diagram 3D (Kerak, Mantel, Inti Luar, Inti Dalam).";
+          }
+          if (!s.misi2.layerChecked) {
+            return "Klik tombol 'Periksa Jawaban Lapisan Bumi' untuk mengecek pemahamanmu.";
+          }
+          if (!s.misi2.orderChecked || !s.misi2.orderCorrect) {
+            return "Susun urutan proses gempa & tsunami dengan benar lalu klik 'Periksa Urutan'.";
+          }
+          return true;
+
+        case 3:
+          if (s.misi3.records.length < APP_CONFIG.simParams.minRecordsRequired) {
+            return `Rekam minimal ${APP_CONFIG.simParams.minRecordsRequired} percobaan ke tabel data simulasi.`;
+          }
+          if (!s.misi3.varBebas || !s.misi3.varTerikat || !s.misi3.varKontrol) {
+            return "Lengkapi identifikasi variabel bebas, variabel terikat, dan variabel kontrol.";
+          }
+          if (s.misi3.observationNote.trim().length < 15) {
+            return "Tuliskan catatan pengamatanmu selama menjalankan simulasi (minimal 15 karakter).";
+          }
+          return true;
+
+        case 4:
+          if (s.misi4.patternSlope.trim().length < 15) {
+            return "Jelaskan pola hubungan kemiringan lereng & hujan terhadap Faktor Keamanan (minimal 15 karakter).";
+          }
+          if (s.misi4.patternFault.trim().length < 15) {
+            return "Jelaskan perbandingan dampak patahan darat vs patahan dasar laut dari datamu (minimal 15 karakter).";
+          }
+          return true;
+
+        case 5:
+          if (s.misi5.strategies.length < 2) {
+            return "Pilih minimal 2 strategi mitigasi teknis untuk rancangan solusimu.";
+          }
+          if (s.misi5.scientificReason.trim().length < 15 || s.misi5.impactPrediction.trim().length < 10) {
+            return "Isi alasan ilmiah dan prediksi dampak rancangan solusimu.";
+          }
+          if (s.misi5.campaignTitle.trim().length < 5 || !s.misi5.actionPre.trim() || !s.misi5.actionDuring.trim() || !s.misi5.actionPost.trim()) {
+            return "Lengkapi slogan kampanye beserta langkah aksi Pra-Bencana, Saat Bencana, dan Pasca-Bencana.";
+          }
+          return true;
+
+        case 6:
+          if (s.misi6.hypothesisReview.trim().length < 15) {
+            return "Tuliskan kesimpulan apakah dugaan awalmu di Misi 1 terbukti atau perlu direvisi.";
+          }
+          if (s.misi6.dailyConnection.trim().length < 15) {
+            return "Tuliskan kaitan materi ini dengan kondisi kebencanaan di Jawa Timur / Indonesia.";
+          }
+          if (!s.misi6.confidenceRating || s.misi6.reflectionText.trim().length < 10) {
+            return "Pilih tingkat pemahaman dan tuliskan refleksi dirimu.";
+          }
+          return true;
+
+        case 7:
+          if (!s.misi7.submitted) {
+            return "Jawab keempat soal evaluasi lalu klik tombol 'Selesaikan Evaluasi & Hitung Skor'.";
+          }
+          return true;
+
+        default:
+          return true;
+      }
+    }
+
+    function computeBadgesAndPoints() {
+      const badges = [
+        { id: "b1", title: "Penanya Kritis", desc: "Menuntaskan Misi 1", earned: appState.unlockedStage >= 2 },
+        { id: "b2", title: "Penjelajah Bumi", desc: "Menuntaskan Misi 2", earned: appState.unlockedStage >= 3 },
+        { id: "b3", title: "Operator Lab Merapi", desc: "Rekam >= 3 Data Simulasi", earned: appState.unlockedStage >= 4 },
+        { id: "b4", title: "Analis Data Sains", desc: "Menuntaskan Misi 4", earned: appState.unlockedStage >= 5 },
+        { id: "b5", title: "Arsitek Mitigasi", desc: "Merancang Kampanye Misi 5", earned: appState.unlockedStage >= 6 },
+        { id: "b6", title: "Reflektif Geosains", desc: "Menuntaskan Misi 6", earned: appState.unlockedStage >= 7 },
+        { id: "b7", title: "Ahli Siaga Bencana", desc: "Menuntaskan Evaluasi", earned: appState.misi7.submitted }
+      ];
+
+      const earnedCount = badges.filter((b) => b.earned).length;
+      const points =
+        earnedCount * 100 +
+        appState.misi2.layerScore * 15 +
+        (appState.misi2.orderCorrect ? 40 : 0) +
+        Math.min(5, appState.misi3.records.length) * 20 +
+        (appState.misi7.submitted ? appState.misi7.score : 0);
+
+      let levelTitle = "Penjelajah Bumi Pemula";
+      if (points >= 700) levelTitle = "Pakar Mitigasi Nusantara";
+      else if (points >= 400) levelTitle = "Ahli Geografi Muda";
+
+      return { badges, earnedCount, points, levelTitle };
+    }
+
+    /* =========================================================================
+       BAGIAN 6: RENDER HEADER, STEPPER & KARTU TAHAP
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateChrome() {
+      const stageIdx = appState.currentStage;
+      const pct = Math.round((appState.unlockedStage / 8) * 100);
+      const { earnedCount, points } = computeBadgesAndPoints();
+
+      document.getElementById("progressLabel").textContent = `Tahap ${stageIdx} dari 8 · ${APP_CONFIG.stages[stageIdx].title}`;
+      document.getElementById("pointsText").textContent = `${points} Poin`;
+      document.getElementById("badgesText").textContent = `${earnedCount}/7 Lencana`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressBar").setAttribute("aria-valuenow", String(pct));
+      document.getElementById("mascotMessage").textContent = APP_CONFIG.mascotMessages[stageIdx];
+
+      const s = appState.student;
+      document.getElementById("studentQuickInfo").textContent = s.name
+        ? `${s.name} · Kelas ${s.kelas || "-"} · Absen ${s.absen || "-"}`
+        : "Peserta: Belum diisi";
+
+      // Render Stepper Navigasi
+      const nav = document.getElementById("stepperNav");
+      nav.innerHTML = APP_CONFIG.stages.map((st) => {
+        const isCurrent = st.id === stageIdx;
+        const isDone = st.id < appState.unlockedStage || (st.id === 8 && appState.misi7.submitted);
+        const isUnlocked = st.id <= appState.unlockedStage;
+        const cls = ["step-btn", isCurrent ? "active" : "", isDone ? "completed" : ""].join(" ");
+        return `
+          <button type="button" class="${cls}" data-goto="${st.id}" ${isUnlocked ? "" : "disabled"} aria-current="${isCurrent ? "step" : "false"}">
+            <span class="step-num">${isDone && !isCurrent ? "✓ " : ""}Tahap ${st.id}</span>
+            <span class="step-name">${escapeHtml(st.short)}</span>
+          </button>
+        `;
+      }).join("");
+
+      nav.querySelectorAll("button[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.getAttribute("data-goto"));
+          if (target <= appState.unlockedStage) {
+            appState.currentStage = target;
+            saveState();
+            renderAll();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      });
+
+      // Tombol suara & ukuran teks
+      document.documentElement.classList.toggle("large-text", Boolean(appState.largeText));
+      const fontBtn = document.getElementById("btnToggleFont");
+      fontBtn.textContent = appState.largeText ? "Ukuran Teks: Besar" : "Ukuran Teks: Normal";
+      fontBtn.setAttribute("aria-pressed", String(Boolean(appState.largeText)));
+
+      const soundBtn = document.getElementById("btnToggleSound");
+      soundBtn.textContent = appState.soundEnabled ? "Suara & Musik: Aktif" : "Suara & Musik: Bisu";
+      soundBtn.setAttribute("aria-pressed", String(!appState.soundEnabled));
+      syncBackgroundMusic();
+    }
+
+    function showValidation(msg) {
+      const box = document.getElementById("stageValidation");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.add("show");
+      playTone(240, 0.16, "sawtooth");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function goNextStage() {
+      const check = isStageValid(appState.currentStage);
+      if (check !== true) {
+        showValidation(check);
+        return;
+      }
+      playSuccessChime();
+      if (appState.currentStage < 8) {
+        appState.currentStage += 1;
+        if (appState.currentStage > appState.unlockedStage) {
+          appState.unlockedStage = appState.currentStage;
+          launchConfetti();
+        }
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function goPrevStage() {
+      if (appState.currentStage > 0) {
+        appState.currentStage -= 1;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function footerButtonsHtml(nextLabel = "Lanjut ke Misi Berikutnya") {
+      return `
+        <div id="stageValidation" class="validation-msg" role="alert"></div>
+        <div class="stage-footer">
+          ${appState.currentStage > 0
+            ? `<button type="button" class="btn btn-secondary" id="btnPrevStage">Kembali</button>`
+            : `<span></span>`}
+          ${appState.currentStage < 8
+            ? `<button type="button" class="btn btn-primary" id="btnNextStage">${escapeHtml(nextLabel)}</button>`
+            : `<span></span>`}
+        </div>
+      `;
+    }
+
+    function bindFooterButtons() {
+      const prev = document.getElementById("btnPrevStage");
+      const next = document.getElementById("btnNextStage");
+      if (prev) prev.addEventListener("click", goPrevStage);
+      if (next) next.addEventListener("click", goNextStage);
+    }
+
+    /* =========================================================================
+       BAGIAN 7: RENDER SETIAP TAHAP MISI (0 s.d. 8)
+       ========================================================================= */
+    function renderStage0() {
+      const s = appState.student;
+      return `
+        <div class="stage-kicker">${escapeHtml(APP_CONFIG.schoolName)} &middot; ${escapeHtml(APP_CONFIG.gradePhase)} &middot; ${escapeHtml(APP_CONFIG.duration)}</div>
+        <h1 class="stage-title">Ekspedisi Geosains: Dinamika Lempeng, Patahan &amp; Longsor Gunung Merapi</h1>
+        <p class="stage-lead">
+          Selamat datang di Lembar Kerja Peserta Didik (LKPD) Interaktif berbantuan Lab Maya 3D. Kamu akan menyelidiki bagaimana struktur dalam Bumi menggerakkan lempeng tektonik, memicu patahan dan longsor lereng Gunung Merapi, menimbulkan gempa-tsunami, serta merancang kampanye mitigasi bencana.
+        </p>
+
+        <div class="grid-2">
+          <div class="panel-soft">
+            <h3>Identitas Peserta Didik</h3>
+            <div class="field-group">
+              <label class="field-label" for="inpName">Nama Lengkap *</label>
+              <input class="input-control" id="inpName" type="text" placeholder="Contoh: Nadia Putri Pratama" value="${escapeHtml(s.name)}" />
+            </div>
+            <div class="grid-2" style="gap:12px;">
+              <div class="field-group">
+                <label class="field-label" for="inpKelas">Kelas *</label>
+                <input class="input-control" id="inpKelas" type="text" placeholder="Contoh: 8A" value="${escapeHtml(s.kelas)}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inpAbsen">No. Absen *</label>
+                <input class="input-control" id="inpAbsen" type="text" placeholder="Contoh: 14" value="${escapeHtml(s.absen)}" />
+              </div>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="inpDate">Tanggal Pengerjaan</label>
+              <input class="input-control tabular" id="inpDate" type="date" value="${escapeHtml(s.date)}" />
+            </div>
+          </div>
+
+          <div class="panel-info">
+            <h3>Tujuan Pembelajaran</h3>
+            <ul style="margin:8px 0 14px 18px; padding:0;">
+              ${APP_CONFIG.learningObjectives.map((tp) => `
+                <li style="margin-bottom:6px;"><strong>${escapeHtml(tp.code)}:</strong> ${escapeHtml(tp.text)}</li>
+              `).join("")}
+            </ul>
+            <p style="font-size:0.88rem; margin-bottom:0;">
+              <strong>Petunjuk:</strong> Seluruh jawabanmu tersimpan otomatis di peramban ini dan dapat diunduh menjadi laporan <strong>PDF</strong> pada tahap akhir.
+            </p>
+          </div>
+        </div>
+        ${footerButtonsHtml("Mulai Misi 1")}
+      `;
+    }
+
+    function bindStage0() {
+      const bindVal = (id, key) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          appState.student[key] = el.value;
+          saveState();
+          document.getElementById("studentQuickInfo").textContent = appState.student.name
+            ? `${appState.student.name} · Kelas ${appState.student.kelas || "-"} · Absen ${appState.student.absen || "-"}`
+            : "Peserta: Belum diisi";
+        });
+      };
+      bindVal("inpName", "name");
+      bindVal("inpKelas", "kelas");
+      bindVal("inpAbsen", "absen");
+      bindVal("inpDate", "date");
+    }
+
+    function renderStage1() {
+      const m1 = appState.misi1;
+      const preds = [
+        "Kemiringan lereng yang curam saja tanpa air hujan.",
+        "Kombinasi lereng curam, kejenuhan air hujan tinggi, dan guncangan gempa.",
+        "Suhu udara permukaan yang panas pada siang hari."
+      ];
+      return `
+        <div class="stage-kicker">Misi 1 &middot; TP 6.2 &amp; TP 6.3</div>
+        <h2 class="stage-title">Temukan Masalah: Mengapa Merapi &amp; Pulau Jawa Dinamis?</h2>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="panel-soft">
+            <!-- Ilustrasi SVG Konteks Peta Pulau Jawa: Merapi & Subduksi Selatan -->
+            <svg viewBox="0 0 420 210" width="100%" role="img" aria-label="Ilustrasi zona subduksi selatan Jawa, Gunung Merapi, dan Kabupaten Jember">
+              <rect width="420" height="210" rx="12" fill="#e0f2fe"/>
+              <!-- Laut Selatan -->
+              <rect x="0" y="130" width="420" height="80" fill="#38bdf8"/>
+              <!-- Daratan Pulau Jawa -->
+              <path d="M20,122 Q120,88 215,96 Q320,104 405,118 L405,142 Q260,136 160,145 Q80,148 20,138 Z" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+              <!-- Gunung Merapi -->
+              <polygon points="165,112 195,58 225,112" fill="#57534e"/>
+              <polygon points="187,72 195,58 203,72" fill="#f97316"/>
+              <circle cx="195" cy="48" r="7" fill="#cbd5e1"/>
+              <text x="195" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Gunung Merapi</text>
+              <!-- Jember Pesisir Selatan -->
+              <circle cx="315" cy="126" r="5.5" fill="#0f766e"/>
+              <text x="315" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">Wilayah Jember</text>
+              <!-- Panah Subduksi Indo-Australia -->
+              <path d="M130,192 L175,160" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="180,156 168,158 175,167" fill="#dc2626"/>
+              <path d="M270,192 L295,162" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="300,157 288,160 296,169" fill="#dc2626"/>
+              <text x="210" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">Zona Subduksi Lempeng Indo-Australia &rarr; Eurasia</text>
+            </svg>
+            <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:8px; margin-bottom:0;">
+              Indonesia terletak di pertemuan lempeng aktif. Di Pulau Jawa, tumbukan lempeng Indo-Australia dan Eurasia membentuk jalur gunung api (seperti <strong>Gunung Merapi</strong> yang lerengnya curam dan rawan guguran/longsor), patahan aktif di darat, serta zona subduksi di selatan Jawa termasuk pesisir selatan <strong>Jember</strong>.
+            </p>
+          </div>
+
+          <div>
+            <div class="field-group">
+              <label class="field-label" for="m1Question">1. Pertanyaan Penyelidikanmu *</label>
+              <span class="field-hint">Apa yang ingin kamu selidiki tentang gerakan lempeng, patahan, atau longsor lereng Gunung Merapi?</span>
+              <textarea class="textarea-control" id="m1Question" placeholder="Contoh: Bagaimana pengaruh kemiringan lereng dan hujan lebat terhadap terjadinya longsor saat gempa mengguncang Gunung Merapi?">${escapeHtml(m1.question)}</textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="m1Hypothesis">2. Dugaan Awal (Hipotesis) *</label>
+              <span class="field-hint">Menurutmu, bagaimana laju lempeng, patahan, dan curah hujan memengaruhi longsor dan tsunami?</span>
+              <textarea class="textarea-control" id="m1Hypothesis" placeholder="Contoh: Semakin curam lereng dan semakin tinggi curah hujan, lereng akan semakin mudah longsor saat diguncang gempa...">${escapeHtml(m1.hypothesis)}</textarea>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+              <span class="field-label">3. Prediksi Cepat: Kondisi mana yang paling berpotensi memicu longsor lereng Merapi? *</span>
+              <div class="choice-grid" id="m1PredGrid">
+                ${preds.map((p, idx) => `
+                  <button type="button" class="choice-btn ${m1.earlyPrediction === p ? "selected" : ""}" data-pred="${escapeHtml(p)}">
+                    <span class="tabular" style="font-weight:700;">${idx + 1}.</span>
+                    <span>${escapeHtml(p)}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Misi 2")}
+      `;
+    }
+
+    function bindStage1() {
+      const qEl = document.getElementById("m1Question");
+      const hEl = document.getElementById("m1Hypothesis");
+      qEl.addEventListener("input", () => { appState.misi1.question = qEl.value; saveState(); });
+      hEl.addEventListener("input", () => { appState.misi1.hypothesis = hEl.value; saveState(); });
+      document.querySelectorAll("#m1PredGrid button[data-pred]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.misi1.earlyPrediction = btn.getAttribute("data-pred");
+          saveState();
+          renderStageBody();
+        });
+      });
+    }
+
+    function renderStage2() {
+      const m2 = appState.misi2;
+      const activeLayer = APP_CONFIG.earthLayers.find((l) => l.id === m2.activeLayerId) || APP_CONFIG.earthLayers[0];
+
+      const plateInfo = {
+        konvergen: {
+          title: "Batas Konvergen (Saling Bertumbukan / Subduksi)",
+          text: "Lempeng samudera yang lebih rapat menyusup ke bawah lempeng benua. Contoh nyata: Lempeng Indo-Australia menyusup di bawah Lempeng Eurasia di selatan Jawa, membentuk palung laut, zona gempa subduksi (berpotensi tsunami), dan deretan gunung api seperti Gunung Merapi."
+        },
+        divergen: {
+          title: "Batas Divergen (Saling Menjauh)",
+          text: "Dua lempeng bergerak saling menjauh akibat arus konveksi mantel yang naik. Magma mengisi celah dan membentuk kerak samudera baru, misalnya di Pematang Tengah Samudera Atlantik."
+        },
+        transform: {
+          title: "Batas Transform & Patahan/Sesar (Saling Bergeser Mendatar)",
+          text: "Lempeng atau blok batuan bergeser berlawanan arah secara horizontal sepanjang bidang sesar/patahan. Gesekan yang terkunci lalu lepas mendadak memicu gempa bumi dangkal di daratan, yang guncangannya juga dapat melemahkan lereng vulkanik."
+        }
+      }[m2.activePlateTab];
+
+      return `
+        <div class="stage-kicker">Misi 2 &middot; TP 6.1, TP 6.2 &amp; TP 6.3</div>
+        <h2 class="stage-title">Pelajari Konsep: Struktur Bumi, Lempeng, Patahan &amp; Tsunami</h2>
+
+        <!-- Bagian A: Eksplorasi Lapisan Bumi 3D -->
+        <div class="grid-2" style="margin-bottom:22px;">
+          <div class="panel-soft">
+            <h3>1. Penjelajah 3D Lapisan Bumi</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">Klik keempat lapisan pada penampang Bumi 3D di bawah untuk membuka penjelasannya (${m2.exploredLayers.length}/4 lapisan dipelajari):</p>
+
+            <svg viewBox="0 0 340 260" width="100%" role="img" aria-label="Diagram interaktif 4 lapisan Bumi">
+              <!-- Kerak Bumi -->
+              <circle cx="170" cy="130" r="115" fill="${m2.activeLayerId === "kerak" ? "#0f766e" : "#4d7c0f"}" stroke="#14261c" stroke-width="2" style="cursor:pointer" data-layer="kerak"/>
+              <!-- Mantel -->
+              <circle cx="170" cy="130" r="102" fill="${m2.activeLayerId === "mantel" ? "#ea580c" : "#f97316"}" stroke="#7c2d12" stroke-width="1.5" style="cursor:pointer" data-layer="mantel"/>
+              <!-- Inti Luar -->
+              <circle cx="170" cy="130" r="58" fill="${m2.activeLayerId === "inti_luar" ? "#eab308" : "#facc15"}" stroke="#a16207" stroke-width="1.5" style="cursor:pointer" data-layer="inti_luar"/>
+              <!-- Inti Dalam -->
+              <circle cx="170" cy="130" r="28" fill="${m2.activeLayerId === "inti_dalam" ? "#ffffff" : "#fef9c3"}" stroke="#ca8a04" stroke-width="2" style="cursor:pointer" data-layer="inti_dalam"/>
+              <!-- Label langsung -->
+              <text x="170" y="23" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" pointer-events="none">Kerak</text>
+              <text x="170" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff" pointer-events="none">Mantel (Plastis)</text>
+              <text x="170" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="#422006" pointer-events="none">Inti Luar (Cair)</text>
+              <text x="170" y="134" text-anchor="middle" font-size="10.5" font-weight="700" fill="#422006" pointer-events="none">Inti Dalam</text>
+            </svg>
+
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              ${APP_CONFIG.earthLayers.map((l) => `
+                <button type="button" class="btn btn-ghost" style="${m2.activeLayerId === l.id ? "background:#0f766e;color:#fff;" : ""}" data-layer-btn="${l.id}">
+                  ${m2.exploredLayers.includes(l.id) ? "✓ " : ""}${escapeHtml(l.name.split(" (")[0])}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="panel-info" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <h3 style="color:#0c4a6e;">${escapeHtml(activeLayer.name)}</h3>
+              <p style="font-size:0.88rem; margin-bottom:10px;">
+                <strong>Ketebalan:</strong> ${escapeHtml(activeLayer.depth)} &middot;
+                <strong>Wujud:</strong> ${escapeHtml(activeLayer.state)} &middot;
+                <strong>Suhu:</strong> ${escapeHtml(activeLayer.temp)}
+              </p>
+              <p>${escapeHtml(activeLayer.desc)}</p>
+            </div>
+
+            <div class="panel-soft" style="margin-top:12px;">
+              <h4 style="font-size:0.95rem;">2. Pergerakan Lempeng &amp; Patahan</h4>
+              <div class="tab-bar">
+                <button type="button" class="tab-btn ${m2.activePlateTab === "konvergen" ? "active" : ""}" data-ptab="konvergen">Konvergen</button>
+                <button type="button" class="tab-btn ${m2.activePlateTab === "divergen" ? "active" : ""}" data-ptab="divergen">Divergen</button>
+                <button type="button" class="tab-btn ${m2.activePlateTab === "transform" ? "active" : ""}" data-ptab="transform">Transform/Patahan</button>
+              </div>
+              <p style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">${escapeHtml(plateInfo.title)}</p>
+              <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:0;">${escapeHtml(plateInfo.text)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian B: Mini-Kuis Menjodohkan & Mengurutkan -->
+        <div class="grid-2">
+          <div class="panel-soft">
+            <h3>Kegiatan A · Jodohkan Karakteristik Lapisan Bumi</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">Pilih nama lapisan yang sesuai untuk setiap petunjuk berikut:</p>
+            ${APP_CONFIG.layerQuizItems.map((item, idx) => `
+              <div class="field-group" style="margin-bottom:12px;">
+                <label class="field-label" for="sel_${item.id}" style="font-size:0.88rem;">${idx + 1}. ${escapeHtml(item.clue)}</label>
+                <select class="select-control" id="sel_${item.id}" data-lq="${item.id}">
+                  <option value="">-- Pilih Lapisan Bumi --</option>
+                  ${APP_CONFIG.earthLayers.map((l) => `
+                    <option value="${l.id}" ${m2.layerAnswers[item.id] === l.id ? "selected" : ""}>${escapeHtml(l.name)}</option>
+                  `).join("")}
+                </select>
+              </div>
+            `).join("")}
+            <button type="button" class="btn btn-secondary" id="btnCheckLayerQuiz">Periksa Jawaban Lapisan Bumi</button>
+            <div id="layerQuizFeedback" style="margin-top:10px; font-size:0.88rem; font-weight:600;">
+              ${m2.layerChecked ? `Skor kecocokan: ${m2.layerScore}/4 benar.` : ""}
+            </div>
+          </div>
+
+          <div class="panel-soft">
+            <h3>Kegiatan B · Urutkan Proses Gempa &amp; Tsunami</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary);">Gunakan tombol naik (&uarr;) atau turun (&darr;) untuk mengurutkan kejadian dari awal (No. 1) hingga akhir (No. 4):</p>
+            <div id="orderListBox">
+              ${m2.tsunamiOrder.map((stepId, idx) => {
+                const obj = APP_CONFIG.tsunamiCorrectOrder.find((x) => x.id === stepId);
+                return `
+                  <div class="order-item">
+                    <span style="font-size:0.87rem;"><strong>${idx + 1}.</strong> ${escapeHtml(obj ? obj.text : "")}</span>
+                    <div class="order-controls">
+                      <button type="button" data-move-up="${idx}" aria-label="Pindahkan langkah ${idx + 1} ke atas" ${idx === 0 ? "disabled" : ""}>&uarr;</button>
+                      <button type="button" data-move-down="${idx}" aria-label="Pindahkan langkah ${idx + 1} ke bawah" ${idx === 3 ? "disabled" : ""}>&darr;</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <button type="button" class="btn btn-secondary" id="btnCheckOrder" style="margin-top:6px;">Periksa Urutan</button>
+            <div id="orderFeedback" style="margin-top:10px; font-size:0.88rem; font-weight:600; color:${m2.orderCorrect ? "#065f46" : "#92400e"};">
+              ${m2.orderChecked
+                ? (m2.orderCorrect
+                  ? "Tepat sekali! Urutan proses subduksi, gempa dasar laut, hingga tsunami sudah benar."
+                  : "Urutannya belum tepat. Petunjuk: Mulai dari penumpukan tegangan lempeng, lalu pergeseran patahan, dorongan kolom air, dan sampainya gelombang ke pantai.")
+                : ""}
+            </div>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Lab Maya 3D")}
+      `;
+    }
+
+    function bindStage2() {
+      const selectLayer = (layerId) => {
+        appState.misi2.activeLayerId = layerId;
+        if (!appState.misi2.exploredLayers.includes(layerId)) {
+          appState.misi2.exploredLayers.push(layerId);
+        }
+        playTone(440, 0.08, "sine");
+        saveState();
+        renderStageBody();
+      };
+
+      document.querySelectorAll("[data-layer], [data-layer-btn]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-layer") || el.getAttribute("data-layer-btn");
+          selectLayer(id);
+        });
+      });
+
+      document.querySelectorAll("button[data-ptab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.misi2.activePlateTab = btn.getAttribute("data-ptab");
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      document.querySelectorAll("select[data-lq]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          appState.misi2.layerAnswers[sel.getAttribute("data-lq")] = sel.value;
+          appState.misi2.layerChecked = false;
+          saveState();
+        });
+      });
+
+      document.getElementById("btnCheckLayerQuiz").addEventListener("click", () => {
+        let score = 0;
+        APP_CONFIG.layerQuizItems.forEach((item) => {
+          if (appState.misi2.layerAnswers[item.id] === item.answer) score++;
+        });
+        appState.misi2.layerChecked = true;
+        appState.misi2.layerScore = score;
+        if (score === 4) playSuccessChime();
+        else playTone(320, 0.14, "triangle");
+        saveState();
+        renderStageBody();
+      });
+
+      document.querySelectorAll("button[data-move-up]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-move-up"));
+          if (idx > 0) {
+            const arr = appState.misi2.tsunamiOrder;
+            [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            appState.misi2.orderChecked = false;
+            saveState();
+            renderStageBody();
+          }
+        });
+      });
+
+      document.querySelectorAll("button[data-move-down]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-move-down"));
+          const arr = appState.misi2.tsunamiOrder;
+          if (idx < arr.length - 1) {
+            [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+            appState.misi2.orderChecked = false;
+            saveState();
+            renderStageBody();
+          }
+        });
+      });
+
+      document.getElementById("btnCheckOrder").addEventListener("click", () => {
+        const target = APP_CONFIG.tsunamiCorrectOrder.map((x) => x.id);
+        const isOk = appState.misi2.tsunamiOrder.every((id, i) => id === target[i]);
+        appState.misi2.orderChecked = true;
+        appState.misi2.orderCorrect = isOk;
+        if (isOk) playSuccessChime();
+        else playTone(260, 0.14, "sawtooth");
+        saveState();
+        renderStageBody();
+      });
+    }
+
+    /* =========================================================================
+       LAB MAYA 3D-ISOMETRIK CANVAS ENGINE (MISI 3)
+       ========================================================================= */
+    let simAnim = {
+      running: false,
+      progress: 0, // 0..1
+      rafId: null,
+      lastResult: null
+    };
+
+    function drawIsometricLab(canvas, params, animProg) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      const res = computeSimulation(params);
+
+      // Efek guncangan kamera saat gempa terjadi (animProg 0.35..0.75)
+      let shakeX = 0, shakeY = 0;
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduceMotion && animProg > 0.35 && animProg < 0.78) {
+        const amp = Math.min(8, res.accel * 5.2) * (1 - (animProg - 0.35) / 0.43);
+        shakeX = (Math.random() - 0.5) * amp * 2;
+        shakeY = (Math.random() - 0.5) * amp * 1.4;
+      }
+
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+      ctx.translate(shakeX, shakeY);
+
+      // 1. Latar langit alam cerah (berubah agak mendung jika hujan tinggi)
+      const rainRatio = params.rainSaturation / 100;
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+      skyGrad.addColorStop(0, rainRatio > 0.6 ? "#94a3b8" : "#7dd3fc");
+      skyGrad.addColorStop(1, "#e0f2fe");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(-15, -15, W + 30, H + 30);
+
+      // Matahari / Awan hujan
+      if (rainRatio < 0.7) {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(82, 58, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (rainRatio > 0) {
+        ctx.fillStyle = `rgba(100, 116, 139, ${0.25 + rainRatio * 0.55})`;
+        [[390, 48, 46], [435, 52, 36], [480, 48, 40], [350, 56, 30]].forEach(([cx, cy, r]) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Tetes hujan proporsional kejenuhan air
+        const drops = Math.floor(rainRatio * 36);
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.55)";
+        ctx.lineWidth = 1.6;
+        const offset = (Date.now() / 18) % 24;
+        for (let i = 0; i < drops; i++) {
+          const rx = 310 + ((i * 23) % 250);
+          const ry = 70 + ((i * 31 + offset * 4) % 140);
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + 11);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Blok 3D-Isometrik Penampang Lapisan Bumi (Mantel & Kerak)
+      const faultShift = animProg > 0.35 ? Math.min(1, (animProg - 0.35) / 0.25) * (res.deltaD * 1.4) : 0;
+
+      // Mantel atas (oranye hangat plastis)
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.moveTo(40, 290);
+      ctx.lineTo(660, 290);
+      ctx.lineTo(700, 390);
+      ctx.lineTo(80, 390);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sisi depan mantel 3D
+      ctx.fillStyle = "#c2410c";
+      ctx.fillRect(80, 390, 620, 42);
+
+      // Arus konveksi panah di mantel
+      ctx.strokeStyle = "#fed7aa";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(210, 365, 22, 0.2, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(520, 365, 22, 0.2, Math.PI * 1.4);
+      ctx.stroke();
+
+      // Kerak Kiri (Lempeng Samudera / Blok Patahan Kiri - terdorong maju)
+      const leftPush = animProg * 14 * (params.plateSpeed / 10);
+      ctx.fillStyle = "#78716c";
+      ctx.beginPath();
+      ctx.moveTo(40 + leftPush, 240);
+      ctx.lineTo(315 + leftPush, 240);
+      ctx.lineTo(295 + leftPush, 325);
+      ctx.lineTo(40 + leftPush, 325);
+      ctx.closePath();
+      ctx.fill();
+
+      // Jika mode Patahan Dasar Laut, gambar Laut & Tsunami di sisi kiri
+      if (params.faultType === "laut") {
+        // Air laut di atas kerak samudera
+        const tsunamiWaveX = animProg > 0.4 ? (animProg - 0.4) * 320 : 0;
+        const waveAmp = animProg > 0.38 ? Math.min(1, (animProg - 0.38) / 0.25) * res.tsunamiHeight * 3.2 : 0;
+
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.moveTo(40, 200);
+        // Puncak gelombang tsunami
+        for (let x = 40; x <= 325; x += 10) {
+          const dist = Math.abs(x - (140 + tsunamiWaveX));
+          const crest = Math.exp(-(dist * dist) / 900) * waveAmp;
+          ctx.lineTo(x, 200 - crest);
+        }
+        ctx.lineTo(325, 240);
+        ctx.lineTo(40, 240);
+        ctx.closePath();
+        ctx.fill();
+
+        // Garis putih buih gelombang
+        if (waveAmp > 3) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(120 + tsunamiWaveX, 198 - waveAmp);
+          ctx.lineTo(155 + tsunamiWaveX, 198 - waveAmp * 0.7);
+          ctx.stroke();
+        }
+      } else {
+        // Patahan darat: permukaan tanah hijau di kiri
+        ctx.fillStyle = "#4ade80";
+        ctx.fillRect(40 + leftPush, 224, 272, 16);
+      }
+
+      // Kerak Kanan (Blok Gunung Merapi - naik saat sesar bergeser)
+      const rightRise = faultShift;
+      ctx.fillStyle = "#57534e";
+      ctx.beginPath();
+      ctx.moveTo(315, 240 - rightRise);
+      ctx.lineTo(680, 240 - rightRise);
+      ctx.lineTo(680, 325 - rightRise);
+      ctx.lineTo(295, 325 - rightRise);
+      ctx.closePath();
+      ctx.fill();
+
+      // Permukaan rumput lereng datar sekitar Merapi
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(315, 224 - rightRise, 365, 16);
+
+      // Bidang Patahan / Sesar menyala
+      ctx.strokeStyle = animProg > 0.35 ? "#ef4444" : "#facc15";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(315, 224 - rightRise);
+      ctx.lineTo(295, 330);
+      ctx.stroke();
+
+      // 3. Gunung Merapi 3D-Berlapis dengan Sudut Lereng Dinamis (theta)
+      const baseRightX = 635;
+      const baseLeftX = 365;
+      const baseY = 224 - rightRise;
+      const halfSpan = (baseRightX - baseLeftX) / 2;
+      // Tinggi gunung proporsional dengan tan(theta), dibatasi agar rapi di kanvas
+      const thetaRad = (params.slopeAngle * Math.PI) / 180;
+      const peakHeight = Math.min(165, Math.max(58, Math.tan(thetaRad) * 115));
+      const peakX = (baseLeftX + baseRightX) / 2;
+      const peakY = baseY - peakHeight;
+
+      // Dapur magma & pipa kepundan
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.ellipse(peakX, 320 - rightRise, 46, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tubuh Merapi Sisi Kiri (terkena cahaya)
+      ctx.fillStyle = "#78716c";
+      ctx.beginPath();
+      ctx.moveTo(baseLeftX, baseY);
+      ctx.lineTo(peakX - 10, peakY);
+      ctx.lineTo(peakX, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tubuh Merapi Sisi Kanan (bayangan 3D lebih gelap)
+      ctx.fillStyle = "#44403c";
+      ctx.beginPath();
+      ctx.moveTo(peakX - 10, peakY);
+      ctx.lineTo(peakX + 10, peakY);
+      ctx.lineTo(baseRightX, baseY);
+      ctx.lineTo(peakX, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sabuk vegetasi hijau di kaki lereng
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath();
+      ctx.moveTo(baseLeftX, baseY);
+      ctx.lineTo(baseLeftX + 52, baseY - peakHeight * 0.38);
+      ctx.lineTo(peakX, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kawah & Asap Tipis Merapi
+      ctx.fillStyle = "#fb923c";
+      ctx.fillRect(peakX - 10, peakY - 2, 20, 5);
+      ctx.fillStyle = "rgba(226, 232, 240, 0.85)";
+      ctx.beginPath();
+      ctx.arc(peakX + 4, peakY - 14, 9, 0, Math.PI * 2);
+      ctx.arc(peakX + 16, peakY - 24, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Animasi Longsor Lereng Merapi (jika FK < 1.00 dan animProg > 0.45)
+      if (res.fk < 1.0 && animProg > 0.42) {
+        const slideT = Math.min(1, (animProg - 0.42) / 0.5);
+        // Blok material lereng kiri meluncur turun mengikuti sudut kemiringan
+        ctx.fillStyle = "#92400e";
+        for (let b = 0; b < 7; b++) {
+          const frac = Math.min(1, slideT + b * 0.04);
+          const bx = (peakX - 24) - frac * (halfSpan - 10) + (b % 3) * 6;
+          const by = (peakY + 26) + frac * (peakHeight - 28) + (b % 2) * 5;
+          ctx.beginPath();
+          ctx.arc(bx, by, 7 - (b % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Label peringatan di kanvas
+        ctx.fillStyle = "#991b1b";
+        ctx.font = "bold 13px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("LONGSOR LERENG MERAPI!", baseLeftX - 25, peakY + 20);
+      }
+
+      // 5. Gelombang Seismik dari Hiposenter Patahan
+      if (animProg > 0.35 && animProg < 0.92) {
+        const waveProg = (animProg - 0.35) / 0.57;
+        for (let ring = 0; ring < 3; ring++) {
+          const r = ((waveProg * 210) + ring * 35) % 210;
+          ctx.strokeStyle = `rgba(220, 38, 38, ${Math.max(0, 0.7 - r / 220)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(305, 275, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // 6. Label Anotasi Edukatif pada Kanvas
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(`Sudut Lereng Merapi: ${params.slopeAngle}°`, peakX - 58, baseY - 14);
+      ctx.fillText(`Mantel Bumi (Konveksi)`, 320, 415);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(params.faultType === "laut" ? "Zona Subduksi Dasar Laut" : "Zona Patahan Darat", 70, 38);
+      ctx.fillText(`Bidang Patahan`, 215, 212);
+
+      ctx.restore();
+    }
+
+    function renderStage3() {
+      const m3 = appState.misi3;
+      const res = computeSimulation(m3);
+      const statusCls = res.statusTone === "danger" ? "status-danger" : (res.statusTone === "warn" ? "status-warn" : "status-safe");
+
+      return `
+        <div class="stage-kicker">Misi 3 &middot; Lab Maya 3D &middot; TP 6.2 &amp; TP 6.3</div>
+        <h2 class="stage-title">Lab Maya: Simulasi Gerakan Lempeng, Patahan, Longsor Merapi &amp; Tsunami</h2>
+
+        <div class="lab-layout" style="margin-bottom:20px;">
+          <!-- KIRI: KANVAS 3D + READOUT -->
+          <div>
+            <div class="canvas-frame">
+              <canvas id="labCanvas" width="720" height="450" aria-label="Kanvas simulasi 3D pergerakan lempeng, patahan, longsor Gunung Merapi, dan gelombang tsunami"></canvas>
+            </div>
+
+            <div class="status-banner ${statusCls}" id="labStatusBanner">
+              <span>Status Lereng Merapi: <strong id="lblSlopeStatus">${escapeHtml(res.slopeStatus)}</strong></span>
+              <span class="tabular">FK = <span id="lblFK">${res.fk.toFixed(2)}</span></span>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-box">
+                <div class="readout-name">Pergeseran Patahan (100 thn)</div>
+                <div class="readout-num" id="roDelta">${res.deltaD.toFixed(1)} m</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-name">Magnitudo Simulasi</div>
+                <div class="readout-num" id="roMag">M ${res.magnitude.toFixed(2)}</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-name">Percepatan Getaran</div>
+                <div class="readout-num" id="roAccel">${res.accel.toFixed(2)} m/s²</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-name">Faktor Keamanan (FK)</div>
+                <div class="readout-num" id="roFK">${res.fk.toFixed(2)}</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-name">Volume Longsor Simulasi</div>
+                <div class="readout-num" id="roVol">${res.landslideVolume.toFixed(1)} rb m³</div>
+              </div>
+              <div class="readout-box">
+                <div class="readout-name">Tinggi Tsunami Pantai</div>
+                <div class="readout-num" id="roTsu">${res.tsunamiHeight.toFixed(1)} m</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KANAN: KONTROL VARIABEL & ASUMSI -->
+          <div class="panel-soft">
+            <h3>Panel Variabel Simulasi</h3>
+            <p style="font-size:0.84rem; color:var(--text-secondary);">Atur variabel, tekan <strong>Jalankan Simulasi</strong>, lalu klik <strong>Rekam Data</strong> (minimal ${APP_CONFIG.simParams.minRecordsRequired} kali dengan kombinasi berbeda).</p>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="rngSpeed">Laju Dorongan Lempeng (v)</label>
+                <span class="slider-val" id="valSpeed">${m3.plateSpeed} cm/tahun</span>
+              </div>
+              <input id="rngSpeed" type="range" min="${APP_CONFIG.simParams.plateSpeed.min}" max="${APP_CONFIG.simParams.plateSpeed.max}" step="${APP_CONFIG.simParams.plateSpeed.step}" value="${m3.plateSpeed}" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="rngSlope">Kemiringan Lereng Merapi (&theta;)</label>
+                <span class="slider-val" id="valSlope">${m3.slopeAngle}°</span>
+              </div>
+              <input id="rngSlope" type="range" min="${APP_CONFIG.simParams.slopeAngle.min}" max="${APP_CONFIG.simParams.slopeAngle.max}" step="${APP_CONFIG.simParams.slopeAngle.step}" value="${m3.slopeAngle}" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label class="slider-label" for="rngRain">Kejenuhan Air Hujan (W)</label>
+                <span class="slider-val" id="valRain">${m3.rainSaturation}%</span>
+              </div>
+              <input id="rngRain" type="range" min="${APP_CONFIG.simParams.rainSaturation.min}" max="${APP_CONFIG.simParams.rainSaturation.max}" step="${APP_CONFIG.simParams.rainSaturation.step}" value="${m3.rainSaturation}" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Lokasi Patahan (Skenario Uji)</span>
+              <div class="tab-bar" style="margin-bottom:0;">
+                <button type="button" class="tab-btn ${m3.faultType === "darat" ? "active" : ""}" data-fault="darat">Patahan Darat (Merapi)</button>
+                <button type="button" class="tab-btn ${m3.faultType === "laut" ? "active" : ""}" data-fault="laut">Patahan Dasar Laut</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <button type="button" class="btn btn-primary" id="btnRunSim" style="flex:1 1 auto;">Jalankan Simulasi</button>
+              <button type="button" class="btn btn-amber" id="btnRecordSim" style="flex:1 1 auto;">Rekam Data (${m3.records.length}/${APP_CONFIG.simParams.minRecordsRequired})</button>
+              <button type="button" class="btn btn-secondary" id="btnResetSim">Reset Posisi</button>
+            </div>
+
+            <div class="panel-warn" style="font-size:0.82rem;">
+              <strong>Asumsi &amp; Keterbatasan Simulasi:</strong>
+              <ul style="margin:4px 0 0 16px; padding:0;">
+                <li>Lereng dimodelkan dari material vulkanik seragam (belum memperhitungkan akar vegetasi atau terasering).</li>
+                <li>Nilai magnitudo, FK, dan tinggi tsunami adalah <strong>data simulasi</strong> edukasi kelas 8, bukan data pengamatan langsung BMKG/BPPTKG.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL DATA SIMULASI -->
+        <h3>Tabel Data Simulasi (${m3.records.length} Percobaan Terekam)</h3>
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Laju (cm/thn)</th>
+                <th>Lereng (&theta;)</th>
+                <th>Hujan (W)</th>
+                <th>Lokasi Patahan</th>
+                <th>Magnitudo</th>
+                <th>Faktor Keamanan (FK)</th>
+                <th>Status Lereng</th>
+                <th>Longsor (rb m³)</th>
+                <th>Tsunami (m)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m3.records.length === 0
+                ? `<tr><td colspan="11" style="text-align:center; color:var(--text-muted); padding:16px;">Belum ada data simulasi terekam. Ubah slider lalu klik <strong>Rekam Data</strong>.</td></tr>`
+                : m3.records.map((r, i) => `
+                  <tr>
+                    <td class="tabular">${i + 1}</td>
+                    <td class="tabular">${r.plateSpeed}</td>
+                    <td class="tabular">${r.slopeAngle}°</td>
+                    <td class="tabular">${r.rainSaturation}%</td>
+                    <td>${r.faultType === "laut" ? "Dasar Laut" : "Darat (Merapi)"}</td>
+                    <td class="tabular">M ${r.magnitude.toFixed(2)}</td>
+                    <td class="tabular"><strong>${r.fk.toFixed(2)}</strong></td>
+                    <td>${escapeHtml(r.slopeStatus)}</td>
+                    <td class="tabular">${r.landslideVolume.toFixed(1)}</td>
+                    <td class="tabular">${r.tsunamiHeight.toFixed(1)}</td>
+                    <td><button type="button" class="btn-danger-ghost" style="min-height:30px; padding:3px 8px;" data-del-rec="${i}">Hapus</button></td>
+                  </tr>
+                `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ISIAN IDENTIFIKASI VARIABEL & CATATAN -->
+        <div class="panel-soft">
+          <h3>Identifikasi Variabel &amp; Catatan Pengamatan</h3>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="selVarBebas">Variabel Bebas (yang diubah) *</label>
+              <select class="select-control" id="selVarBebas">
+                <option value="">-- Pilih --</option>
+                <option value="Laju lempeng, sudut lereng, dan kejenuhan air hujan" ${m3.varBebas === "Laju lempeng, sudut lereng, dan kejenuhan air hujan" ? "selected" : ""}>Laju lempeng, sudut lereng, dan kejenuhan air hujan</option>
+                <option value="Warna langit dan bentuk awan" ${m3.varBebas === "Warna langit dan bentuk awan" ? "selected" : ""}>Warna langit dan bentuk awan</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="selVarTerikat">Variabel Terikat (hasil terukur) *</label>
+              <select class="select-control" id="selVarTerikat">
+                <option value="">-- Pilih --</option>
+                <option value="Magnitudo, Faktor Keamanan (FK), volume longsor, dan tinggi tsunami" ${m3.varTerikat === "Magnitudo, Faktor Keamanan (FK), volume longsor, dan tinggi tsunami" ? "selected" : ""}>Magnitudo, Faktor Keamanan (FK), volume longsor, dan tinggi tsunami</option>
+                <option value="Tanggal kalender di komputer" ${m3.varTerikat === "Tanggal kalender di komputer" ? "selected" : ""}>Tanggal kalender di komputer</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="selVarKontrol">Variabel Kontrol (yang dijaga tetap saat uji 1 faktor) *</label>
+              <select class="select-control" id="selVarKontrol">
+                <option value="">-- Pilih --</option>
+                <option value="Lokasi patahan dan parameter lain yang tidak sedang diuji" ${m3.varKontrol === "Lokasi patahan dan parameter lain yang tidak sedang diuji" ? "selected" : ""}>Lokasi patahan dan parameter lain yang tidak sedang diuji</option>
+                <option value="Nama lengkap siswa" ${m3.varKontrol === "Nama lengkap siswa" ? "selected" : ""}>Nama lengkap siswa</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="txtObsNote">Catatan Pengamatan Selama Simulasi *</label>
+            <textarea class="textarea-control" id="txtObsNote" placeholder="Tuliskan apa yang kamu lihat pada gerakan patahan, lereng Gunung Merapi, atau gelombang tsunami ketika parameter diubah...">${escapeHtml(m3.observationNote)}</textarea>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Olah Data (Misi 4)")}
+      `;
+    }
+
+    function updateLabReadoutsOnly() {
+      const res = computeSimulation(appState.misi3);
+      document.getElementById("valSpeed").textContent = `${appState.misi3.plateSpeed} cm/tahun`;
+      document.getElementById("valSlope").textContent = `${appState.misi3.slopeAngle}°`;
+      document.getElementById("valRain").textContent = `${appState.misi3.rainSaturation}%`;
+      document.getElementById("roDelta").textContent = `${res.deltaD.toFixed(1)} m`;
+      document.getElementById("roMag").textContent = `M ${res.magnitude.toFixed(2)}`;
+      document.getElementById("roAccel").textContent = `${res.accel.toFixed(2)} m/s²`;
+      document.getElementById("roFK").textContent = res.fk.toFixed(2);
+      document.getElementById("roVol").textContent = `${res.landslideVolume.toFixed(1)} rb m³`;
+      document.getElementById("roTsu").textContent = `${res.tsunamiHeight.toFixed(1)} m`;
+      document.getElementById("lblSlopeStatus").textContent = res.slopeStatus;
+      document.getElementById("lblFK").textContent = res.fk.toFixed(2);
+
+      const banner = document.getElementById("labStatusBanner");
+      banner.className = "status-banner " + (res.statusTone === "danger" ? "status-danger" : (res.statusTone === "warn" ? "status-warn" : "status-safe"));
+    }
+
+    function bindStage3() {
+      const canvas = document.getElementById("labCanvas");
+      if (simAnim.rafId) cancelAnimationFrame(simAnim.rafId);
+      drawIsometricLab(canvas, appState.misi3, simAnim.progress);
+
+      const onSlider = (id, key) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          appState.misi3[key] = Number(el.value);
+          saveState();
+          updateLabReadoutsOnly();
+          drawIsometricLab(canvas, appState.misi3, simAnim.progress);
+        });
+      };
+      onSlider("rngSpeed", "plateSpeed");
+      onSlider("rngSlope", "slopeAngle");
+      onSlider("rngRain", "rainSaturation");
+
+      document.querySelectorAll("button[data-fault]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.misi3.faultType = btn.getAttribute("data-fault");
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      document.getElementById("btnRunSim").addEventListener("click", () => {
+        if (simAnim.rafId) cancelAnimationFrame(simAnim.rafId);
+        simAnim.running = true;
+        simAnim.progress = 0;
+        const res = computeSimulation(appState.misi3);
+        playTone(res.fk < 1.0 ? 180 : 340, 0.22, "triangle");
+
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion) {
+          simAnim.progress = 1;
+          simAnim.running = false;
+          drawIsometricLab(canvas, appState.misi3, 1);
+          return;
+        }
+
+        const start = performance.now();
+        const duration = 2200;
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          simAnim.progress = t;
+          drawIsometricLab(canvas, appState.misi3, t);
+          if (t < 1 && appState.currentStage === 3) {
+            simAnim.rafId = requestAnimationFrame(frame);
+          } else {
+            simAnim.running = false;
+          }
+        }
+        simAnim.rafId = requestAnimationFrame(frame);
+      });
+
+      document.getElementById("btnResetSim").addEventListener("click", () => {
+        if (simAnim.rafId) cancelAnimationFrame(simAnim.rafId);
+        simAnim.running = false;
+        simAnim.progress = 0;
+        drawIsometricLab(canvas, appState.misi3, 0);
+      });
+
+      document.getElementById("btnRecordSim").addEventListener("click", () => {
+        const res = computeSimulation(appState.misi3);
+        appState.misi3.records.push(res);
+        saveState();
+        playSuccessChime();
+        showToast(`Data simulasi ke-${appState.misi3.records.length} berhasil direkam!`);
+        renderStageBody();
+      });
+
+      document.querySelectorAll("button[data-del-rec]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-del-rec"));
+          appState.misi3.records.splice(idx, 1);
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      const bindSelect = (id, key) => {
+        const el = document.getElementById(id);
+        el.addEventListener("change", () => {
+          appState.misi3[key] = el.value;
+          saveState();
+        });
+      };
+      bindSelect("selVarBebas", "varBebas");
+      bindSelect("selVarTerikat", "varTerikat");
+      bindSelect("selVarKontrol", "varKontrol");
+
+      const noteEl = document.getElementById("txtObsNote");
+      noteEl.addEventListener("input", () => {
+        appState.misi3.observationNote = noteEl.value;
+        saveState();
+      });
+    }
+
+    /* =========================================================================
+       GRAFIK OLAH DATA (CANVAS UNTUK MISI 4 & EKSPOR PDF)
+       ========================================================================= */
+    function drawDataAnalysisChart(canvas, records) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      if (!records || records.length === 0) {
+        ctx.fillStyle = "#607668";
+        ctx.font = "600 15px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Belum ada data simulasi untuk digambar.", W / 2, H / 2);
+        return;
+      }
+
+      const padL = 62, padR = 28, padT = 46, padB = 56;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Judul Grafik
+      ctx.fillStyle = "#14261c";
+      ctx.font = "bold 15px 'Outfit', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Grafik Data Simulasi: Faktor Keamanan Lereng (FK) & Tinggi Tsunami per Percobaan", padL, 26);
+
+      // Grid horizontal (skala FK: 0..2.5)
+      const maxFK = 2.4;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let v = 0; v <= 2.4; v += 0.4) {
+        const y = padT + plotH - (v / maxFK) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(v.toFixed(1), padL - 8, y + 4);
+      }
+
+      // Garis batas kritis Longsor FK = 1.00
+      const yCrit = padT + plotH - (1.0 / maxFK) * plotH;
+      ctx.save();
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, yCrit);
+      ctx.lineTo(W - padR, yCrit);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#dc2626";
+      ctx.font = "bold 11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Batas Longsor (FK = 1.00)", W - padR - 4, yCrit - 6);
+
+      // Sumbu X & Y
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(W - padR, padT + plotH);
+      ctx.stroke();
+
+      // Label sumbu Y
+      ctx.save();
+      ctx.translate(18, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText("Faktor Keamanan (FK)", 0, 0);
+      ctx.restore();
+
+      const n = records.length;
+      const stepX = n === 1 ? plotW / 2 : plotW / (n - 1 + 0.6);
+
+      // Batang Tsunami (skala 0..12 m dipetakan ke 0..plotH)
+      records.forEach((r, i) => {
+        const cx = n === 1 ? padL + plotW / 2 : padL + 26 + i * ((plotW - 52) / Math.max(1, n - 1));
+        if (r.tsunamiHeight > 0) {
+          const barH = Math.min(plotH, (r.tsunamiHeight / 12.0) * plotH);
+          ctx.fillStyle = "rgba(2, 132, 199, 0.28)";
+          ctx.fillRect(cx - 14, padT + plotH - barH, 28, barH);
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "bold 11px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${r.tsunamiHeight.toFixed(1)}m`, cx, padT + plotH - barH - 5);
+        }
+      });
+
+      // Garis FK
+      ctx.strokeStyle = "#0f766e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      records.forEach((r, i) => {
+        const cx = n === 1 ? padL + plotW / 2 : padL + 26 + i * ((plotW - 52) / Math.max(1, n - 1));
+        const clampedFK = Math.min(maxFK, r.fk);
+        const cy = padT + plotH - (clampedFK / maxFK) * plotH;
+        if (i === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+
+      // Titik & label percobaan
+      records.forEach((r, i) => {
+        const cx = n === 1 ? padL + plotW / 2 : padL + 26 + i * ((plotW - 52) / Math.max(1, n - 1));
+        const clampedFK = Math.min(maxFK, r.fk);
+        const cy = padT + plotH - (clampedFK / maxFK) * plotH;
+
+        ctx.fillStyle = r.fk < 1.0 ? "#dc2626" : "#059669";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`FK ${r.fk.toFixed(2)}`, cx, cy - 11);
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "11px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(`P${i + 1} (${r.slopeAngle}°/${r.rainSaturation}%)`, cx, padT + plotH + 18);
+      });
+
+      // Legenda bawah
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(padL, H - 18, 14, 4);
+      ctx.fillStyle = "#334155";
+      ctx.font = "11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Garis Faktor Keamanan (FK)", padL + 20, H - 12);
+
+      ctx.fillStyle = "rgba(2, 132, 199, 0.35)";
+      ctx.fillRect(padL + 210, H - 22, 14, 10);
+      ctx.fillStyle = "#334155";
+      ctx.fillText("Batang Tinggi Tsunami (m)", padL + 230, H - 12);
+    }
+
+    function renderStage4() {
+      const recs = appState.misi3.records;
+      const count = recs.length || 1;
+      const avgFK = (recs.reduce((acc, r) => acc + r.fk, 0) / count).toFixed(2);
+      const minFK = recs.length ? Math.min(...recs.map((r) => r.fk)).toFixed(2) : "0.00";
+      const landslideCount = recs.filter((r) => r.fk < 1.0).length;
+      const maxTsu = recs.length ? Math.max(...recs.map((r) => r.tsunamiHeight)).toFixed(1) : "0.0";
+      const m4 = appState.misi4;
+
+      return `
+        <div class="stage-kicker">Misi 4 &middot; Olah Data (Matematika &amp; IPA) &middot; TP 6.2 &amp; TP 6.3</div>
+        <h2 class="stage-title">Analisis Pola Grafik dari Data Simulasimu</h2>
+
+        <div class="grid-3" style="margin-bottom:16px;">
+          <div class="readout-box">
+            <div class="readout-name">Rata-rata Faktor Keamanan (FK)</div>
+            <div class="readout-num">${avgFK}</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-name">FK Terendah &middot; Kejadian Longsor</div>
+            <div class="readout-num">${minFK} &middot; ${landslideCount}/${recs.length}x</div>
+          </div>
+          <div class="readout-box">
+            <div class="readout-name">Tsunami Maksimum Simulasi</div>
+            <div class="readout-num">${maxTsu} meter</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <canvas id="dataChartCanvas" width="760" height="320" aria-label="Grafik hasil percobaan Lab Maya"></canvas>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="txtPatSlope">1. Interpretasi Pola Lereng Merapi *</label>
+            <span class="field-hint">Berdasarkan grafik dan tabelmu, bagaimana perubahan sudut lereng (&theta;) dan hujan (W) memengaruhi nilai FK dan terjadinya longsor?</span>
+            <textarea class="textarea-control" id="txtPatSlope" placeholder="Contoh: Ketika sudut lereng diperbesar dari 25° ke 45° dan hujan dinaikkan, nilai FK turun melewati batas 1,00 sehingga terjadi longsor...">${escapeHtml(m4.patternSlope)}</textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="txtPatFault">2. Perbandingan Patahan Darat vs Dasar Laut *</label>
+            <span class="field-hint">Apa perbedaan dampak antara Patahan Darat (dekat Merapi) dan Patahan Dasar Laut terhadap munculnya tsunami?</span>
+            <textarea class="textarea-control" id="txtPatFault" placeholder="Contoh: Pada patahan darat tinggi tsunami bernilai 0 m karena tidak ada dorongan air laut, sedangkan pada patahan dasar laut bermagnitudo kuat muncul tsunami...">${escapeHtml(m4.patternFault)}</textarea>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Misi 5 (Rancang Solusi)")}
+      `;
+    }
+
+    function bindStage4() {
+      const chartCanvas = document.getElementById("dataChartCanvas");
+      drawDataAnalysisChart(chartCanvas, appState.misi3.records);
+      const sEl = document.getElementById("txtPatSlope");
+      const fEl = document.getElementById("txtPatFault");
+      sEl.addEventListener("input", () => { appState.misi4.patternSlope = sEl.value; saveState(); });
+      fEl.addEventListener("input", () => { appState.misi4.patternFault = fEl.value; saveState(); });
+    }
+
+    function renderStage5() {
+      const m5 = appState.misi5;
+      return `
+        <div class="stage-kicker">Misi 5 &middot; Rekayasa &amp; Kampanye Mitigasi &middot; TP 6.4</div>
+        <h2 class="stage-title">Rancang Solusi Teknis &amp; Kampanye Mitigasi Bencana</h2>
+
+        <div class="grid-2">
+          <div class="panel-soft">
+            <h3>Bagian A &middot; Rancangan Rekayasa Pengurang Risiko</h3>
+            <span class="field-hint">Pilih minimal 2 strategi mitigasi prioritas untuk lereng Merapi &amp; wilayah rawan gempa-tsunami:</span>
+            <div class="choice-grid" style="margin-bottom:14px;" id="m5StratGrid">
+              ${APP_CONFIG.mitigationStrategies.map((st) => {
+                const checked = m5.strategies.includes(st.id);
+                return `
+                  <button type="button" class="choice-btn ${checked ? "selected" : ""}" data-strat="${st.id}">
+                    <span class="tabular">${checked ? "[✓]" : "[ ]"}</span>
+                    <span style="font-size:0.88rem;">${escapeHtml(st.label)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="txtSciReason">Alasan Ilmiah Pilihan Solusi *</label>
+              <textarea class="textarea-control" id="txtSciReason" placeholder="Jelaskan bagaimana solusi pilihanmu memperbesar gaya penahan lereng atau mengurangi dampak gempa/tsunami...">${escapeHtml(m5.scientificReason)}</textarea>
+            </div>
+
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="txtImpactPred">Prediksi Dampak Rancangan *</label>
+              <textarea class="textarea-control" id="txtImpactPred" placeholder="Contoh: Nilai FK lereng tetap di atas 1,25 saat hujan lebat dan waktu evakuasi warga lebih cepat...">${escapeHtml(m5.impactPrediction)}</textarea>
+            </div>
+          </div>
+
+          <div class="panel-soft">
+            <h3>Bagian B &middot; Kampanye Mitigasi (TP 6.4)</h3>
+            <div class="field-group">
+              <label class="field-label" for="txtCampTitle">Judul / Slogan Kampanye Sekolah *</label>
+              <input class="input-control" id="txtCampTitle" type="text" placeholder="Contoh: Siaga Merapi &amp; Pesisir, Selamat Bersama!" value="${escapeHtml(m5.campaignTitle)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="txtPre">Aksi Pra-Bencana (Sebelum Terjadi) *</label>
+              <input class="input-control" id="txtPre" type="text" placeholder="Contoh: Kenali jalur evakuasi, peta KRB, dan siapkan tas siaga." value="${escapeHtml(m5.actionPre)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="txtDuring">Aksi Saat Bencana Berlangsung *</label>
+              <input class="input-control" id="txtDuring" type="text" placeholder="Contoh: Merunduk-Berlindung-Bertahan saat gempa; jauhi lereng/pantai." value="${escapeHtml(m5.actionDuring)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="txtPost">Aksi Pasca-Bencana *</label>
+              <input class="input-control" id="txtPost" type="text" placeholder="Contoh: Berkumpul di titik aman, ikuti arahan BPBD/BMKG, bantu sesama." value="${escapeHtml(m5.actionPost)}" />
+            </div>
+
+            <!-- Pratinjau Poster Mini -->
+            <div class="panel-info" id="posterPreview" style="margin-top:8px;">
+              <div style="font-size:0.78rem; font-weight:700; opacity:0.85;">PRATINJAU POSTER KAMPANYE &middot; ${escapeHtml(APP_CONFIG.schoolName)}</div>
+              <h4 style="margin:4px 0 8px; color:#0c4a6e;" id="prevTitle">${escapeHtml(m5.campaignTitle || "Judul Kampanye Mitigasimu")}</h4>
+              <div style="font-size:0.84rem;">
+                <div><strong>Sebelum:</strong> <span id="prevPre">${escapeHtml(m5.actionPre || "-")}</span></div>
+                <div><strong>Saat:</strong> <span id="prevDuring">${escapeHtml(m5.actionDuring || "-")}</span></div>
+                <div><strong>Sesudah:</strong> <span id="prevPost">${escapeHtml(m5.actionPost || "-")}</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Misi 6 (Kesimpulan)")}
+      `;
+    }
+
+    function bindStage5() {
+      document.querySelectorAll("#m5StratGrid button[data-strat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-strat");
+          const arr = appState.misi5.strategies;
+          const idx = arr.indexOf(id);
+          if (idx >= 0) arr.splice(idx, 1);
+          else arr.push(id);
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      const bindTxt = (id, key, prevId) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          appState.misi5[key] = el.value;
+          saveState();
+          if (prevId) {
+            document.getElementById(prevId).textContent = el.value || "-";
+          }
+        });
+      };
+      bindTxt("txtSciReason", "scientificReason");
+      bindTxt("txtImpactPred", "impactPrediction");
+      bindTxt("txtCampTitle", "campaignTitle", "prevTitle");
+      bindTxt("txtPre", "actionPre", "prevPre");
+      bindTxt("txtDuring", "actionDuring", "prevDuring");
+      bindTxt("txtPost", "actionPost", "prevPost");
+    }
+
+    function renderStage6() {
+      const m6 = appState.misi6;
+      const ratings = [
+        "1 - Masih perlu bimbingan lanjutan",
+        "2 - Mulai paham sebagian konsep",
+        "3 - Paham dengan baik",
+        "4 - Sangat paham dan siap menjelaskan ke teman"
+      ];
+      return `
+        <div class="stage-kicker">Misi 6 &middot; Simpulkan &amp; Refleksi</div>
+        <h2 class="stage-title">Kesimpulan Penyelidikan &amp; Refleksi Diri</h2>
+
+        <div class="panel-info" style="margin-bottom:16px;">
+          <strong>Ingat Dugaan Awalmu di Misi 1:</strong>
+          <p style="margin:4px 0 0; font-style:italic;">"${escapeHtml(appState.misi1.hypothesis || "(Belum ada)")}"</p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="field-group">
+              <label class="field-label" for="txtHypRev">1. Kesimpulan Terhadap Dugaan Awal *</label>
+              <span class="field-hint">Apakah dugaan awalmu terbukti oleh data simulasi? Jelaskan kesimpulan akhirmu!</span>
+              <textarea class="textarea-control" id="txtHypRev" placeholder="Tuliskan kesimpulan berdasarkan bukti percobaan Lab Maya...">${escapeHtml(m6.hypothesisReview)}</textarea>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="txtDaily">2. Kaitan dengan Kehidupan Sehari-hari *</label>
+              <span class="field-hint">Mengapa masyarakat di sekitar Gunung Merapi maupun pesisir selatan Jawa Timur (seperti Jember) perlu memahami dinamika lempeng ini?</span>
+              <textarea class="textarea-control" id="txtDaily" placeholder="Jelaskan manfaat praktis konsep ini bagi keselamatan warga...">${escapeHtml(m6.dailyConnection)}</textarea>
+            </div>
+          </div>
+
+          <div class="panel-soft">
+            <h3>Refleksi Pembelajaran</h3>
+            <div class="field-group">
+              <span class="field-label">Seberapa paham kamu terhadap materi hari ini? *</span>
+              <div class="choice-grid" id="m6RateGrid">
+                ${ratings.map((r) => `
+                  <button type="button" class="choice-btn ${m6.confidenceRating === r ? "selected" : ""}" data-rate="${escapeHtml(r)}">
+                    <span>${escapeHtml(r)}</span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label class="field-label" for="txtRefl">Hal paling menarik atau baru yang kamu pelajari *</label>
+              <textarea class="textarea-control" id="txtRefl" placeholder="Tuliskan refleksi singkatmu...">${escapeHtml(m6.reflectionText)}</textarea>
+            </div>
+          </div>
+        </div>
+        ${footerButtonsHtml("Lanjut ke Evaluasi (Misi 7)")}
+      `;
+    }
+
+    function bindStage6() {
+      const bindT = (id, key) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => { appState.misi6[key] = el.value; saveState(); });
+      };
+      bindT("txtHypRev", "hypothesisReview");
+      bindT("txtDaily", "dailyConnection");
+      bindT("txtRefl", "reflectionText");
+
+      document.querySelectorAll("#m6RateGrid button[data-rate]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.misi6.confidenceRating = btn.getAttribute("data-rate");
+          saveState();
+          renderStageBody();
+        });
+      });
+    }
+
+    function renderStage7() {
+      const m7 = appState.misi7;
+      return `
+        <div class="stage-kicker">Misi 7 &middot; Evaluasi Akhir (TP 6.1 – 6.4)</div>
+        <h2 class="stage-title">Uji Pemahaman Konsep &amp; Mitigasi</h2>
+        <p class="stage-lead">Jawab keempat soal berikut. Kamu boleh menggunakan tombol <strong>Petunjuk</strong> bila membutuhkan bantuan sebelum menekan tombol selesai.</p>
+
+        <div style="display:grid; gap:16px;">
+          ${APP_CONFIG.evaluationQuestions.map((q, qIdx) => {
+            const picked = m7.answers[q.id];
+            const hintsCount = m7.hintsShown[q.id] || 0;
+            return `
+              <div class="panel-soft">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--accent-teal); margin-bottom:4px;">Soal ${qIdx + 1} &middot; ${escapeHtml(q.tp)}</div>
+                <p style="font-weight:700; margin-bottom:10px;">${escapeHtml(q.question)}</p>
+
+                <div class="choice-grid">
+                  ${q.options.map((opt, oIdx) => {
+                    let cls = "choice-btn";
+                    if (m7.submitted) {
+                      if (oIdx === q.correctIndex) cls += " correct";
+                      else if (picked === oIdx) cls += " wrong";
+                    } else if (picked === oIdx) {
+                      cls += " selected";
+                    }
+                    const letter = ["A", "B", "C", "D"][oIdx];
+                    return `
+                      <button type="button" class="${cls}" data-ev-q="${q.id}" data-ev-opt="${oIdx}" ${m7.submitted ? "disabled" : ""}>
+                        <strong class="tabular">${letter}.</strong>
+                        <span>${escapeHtml(opt)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                ${!m7.submitted ? `
+                  <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                    <button type="button" class="btn btn-ghost" data-hint-q="${q.id}" ${hintsCount >= 2 ? "disabled" : ""}>
+                      Buka Petunjuk (${hintsCount}/2)
+                    </button>
+                  </div>
+                ` : ""}
+
+                ${hintsCount > 0 ? `
+                  <div class="panel-warn" style="margin-top:8px; font-size:0.85rem;">
+                    ${q.hints.slice(0, hintsCount).map((h) => `<div>${escapeHtml(h)}</div>`).join("")}
+                  </div>
+                ` : ""}
+
+                ${m7.submitted ? `
+                  <div class="${picked === q.correctIndex ? "status-banner status-safe" : "status-banner status-danger"}" style="margin-top:10px; display:block; font-weight:500;">
+                    <strong>${picked === q.correctIndex ? "Benar!" : "Kurang tepat."}</strong> ${escapeHtml(q.explanation)}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div style="margin-top:18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          ${!m7.submitted
+            ? `<button type="button" class="btn btn-amber" id="btnSubmitEval">Selesaikan Evaluasi &amp; Hitung Skor</button>`
+            : `<div class="panel-info" style="flex:1;"><strong>Skor Evaluasi Akhirmu: <span class="tabular">${m7.score} / 100</span></strong>. Klik Lanjut untuk melihat rekap lengkap dan mengunduh PDF.</div>`
+          }
+        </div>
+        ${footerButtonsHtml("Lihat Rekap &amp; Unduh PDF")}
+      `;
+    }
+
+    function bindStage7() {
+      document.querySelectorAll("button[data-ev-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (appState.misi7.submitted) return;
+          const qid = btn.getAttribute("data-ev-q");
+          const opt = Number(btn.getAttribute("data-ev-opt"));
+          appState.misi7.answers[qid] = opt;
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      document.querySelectorAll("button[data-hint-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qid = btn.getAttribute("data-hint-q");
+          appState.misi7.hintsShown[qid] = Math.min(2, (appState.misi7.hintsShown[qid] || 0) + 1);
+          saveState();
+          renderStageBody();
+        });
+      });
+
+      const sub = document.getElementById("btnSubmitEval");
+      if (sub) {
+        sub.addEventListener("click", () => {
+          const unanswered = APP_CONFIG.evaluationQuestions.some((q) => appState.misi7.answers[q.id] === null);
+          if (unanswered) {
+            showValidation("Jawab semua 4 soal evaluasi terlebih dahulu sebelum menghitung skor.");
+            return;
+          }
+          let correct = 0;
+          APP_CONFIG.evaluationQuestions.forEach((q) => {
+            if (appState.misi7.answers[q.id] === q.correctIndex) correct++;
+          });
+          appState.misi7.submitted = true;
+          appState.misi7.score = Math.round((correct / APP_CONFIG.evaluationQuestions.length) * 100);
+          saveState();
+          playSuccessChime();
+          launchConfetti();
+          renderAll();
+        });
+      }
+    }
+
+    function renderStage8() {
+      const { badges, earnedCount, points, levelTitle } = computeBadgesAndPoints();
+      const s = appState.student;
+      const readyToDownload = [0, 1, 2, 3, 4, 5, 6, 7].every((id) => isStageValid(id) === true);
+
+      return `
+        <div class="stage-kicker">Tahap 8 &middot; Rekapitulasi &amp; Ekspor Dokumen</div>
+        <h2 class="stage-title">Rekap Hasil Belajar, Lencana &amp; Unduh LKPD (PDF)</h2>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="panel-info">
+            <div style="font-size:0.85rem;">Level Pencapaian Akhir</div>
+            <h3 style="font-size:1.4rem; margin:2px 0 8px;">${escapeHtml(levelTitle)}</h3>
+            <p style="margin-bottom:4px;"><strong>Nama:</strong> ${escapeHtml(s.name)} &middot; <strong>Kelas:</strong> ${escapeHtml(s.kelas)} &middot; <strong>Absen:</strong> ${escapeHtml(s.absen)}</p>
+            <p style="margin-bottom:0;"><strong>Skor Evaluasi:</strong> <span class="tabular">${appState.misi7.score}/100</span> &middot; <strong>Total Poin:</strong> <span class="tabular">${points}</span> &middot; <strong>Lencana:</strong> <span class="tabular">${earnedCount}/7</span></p>
+          </div>
+
+          <div class="panel-soft" style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
+            <button type="button" class="btn btn-primary" id="btnDownloadPDF" ${readyToDownload ? "" : "disabled"}>
+              Unduh LKPD Lengkap (PDF)
+            </button>
+            <span style="font-size:0.84rem; color:var(--text-secondary);">
+              Nama berkas: <code class="tabular">LKPD_${APP_CONFIG.topicSlug}_${(s.name || "Siswa").replace(/[^a-zA-Z0-9]/g, "_")}.pdf</code>
+            </span>
+          </div>
+        </div>
+
+        <h3>Lencana Misi</h3>
+        <div class="badge-grid" style="margin-bottom:20px;">
+          ${badges.map((b) => `
+            <div class="badge-card ${b.earned ? "earned" : ""}">
+              <div style="font-weight:800; font-size:0.95rem; color:${b.earned ? "#065f46" : "#64748b"};">${b.earned ? "★ Diraih" : "Terkunci"}</div>
+              <div style="font-weight:700; margin:4px 0 2px;">${escapeHtml(b.title)}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(b.desc)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="panel-soft">
+            <h3>Pratinjau Grafik Olah Data (Disertakan di PDF)</h3>
+            <canvas id="pdfChartCanvas" width="760" height="300" style="width:100%; height:auto; background:#fff; border:1px solid var(--border-hairline); border-radius:10px;"></canvas>
+          </div>
+          <div class="panel-soft">
+            <h3>Fakta Sains &amp; Sumber Rujukan</h3>
+            <ul style="margin:6px 0 0 18px; padding:0; font-size:0.88rem; color:var(--text-secondary);">
+              <li style="margin-bottom:6px;">Buku Teks Ilmu Pengetahuan Alam SMP Kelas VIII (Kurikulum Merdeka, Kemendikbudristek).</li>
+              <li style="margin-bottom:6px;">Badan Meteorologi, Klimatologi, dan Geofisika (BMKG) — informasi mekanisme gempa bumi tektonik dan peringatan dini tsunami.</li>
+              <li style="margin-bottom:6px;">Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) / BPPTKG — pemantauan aktivitas serta Kawasan Rawan Bencana Gunung Merapi.</li>
+              <li>Badan Nasional Penanggulangan Bencana (BNPB) — panduan kesiapsiagaan dan mitigasi bencana alam.</li>
+            </ul>
+          </div>
+        </div>
+        ${footerButtonsHtml("")}
+      `;
+    }
+
+    function bindStage8() {
+      const chartCanvas = document.getElementById("pdfChartCanvas");
+      drawDataAnalysisChart(chartCanvas, appState.misi3.records);
+
+      const dlBtn = document.getElementById("btnDownloadPDF");
+      if (dlBtn) {
+        dlBtn.addEventListener("click", () => generatePDFReport(chartCanvas));
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN 8: EKSPOR PDF DENGAN jsPDF + jsPDF-AutoTable
+       ========================================================================= */
+    function generatePDFReport(chartCanvas) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF tidak termuat (mode offline). Membuka dialog cetak peramban.");
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const maxTextW = pageW - margin * 2;
+      let y = 18;
+
+      const s = appState.student;
+      const { badges, earnedCount, points, levelTitle } = computeBadgesAndPoints();
+
+      function ensureSpace(neededMm) {
+        if (y + neededMm > pageH - 18) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      function toPdfSafe(str) {
+        return String(str || "-")
+          .replace(/θ/g, "theta")
+          .replace(/±/g, "+/-")
+          .replace(/≥/g, ">=")
+          .replace(/≤/g, "<=")
+          .replace(/→/g, "->")
+          .replace(/✓/g, "v")
+          .replace(/★/g, "*")
+          .replace(/[–—]/g, "-");
+      }
+
+      function addHeading(text) {
+        ensureSpace(12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.setTextColor(15, 118, 110);
+        doc.text(toPdfSafe(text), margin, y);
+        y += 6;
+      }
+
+      function addQA(label, value) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(20, 38, 28);
+        const labelLines = doc.splitTextToSize(toPdfSafe(label), maxTextW);
+        ensureSpace(labelLines.length * 4.5 + 8);
+        doc.text(labelLines, margin, y);
+        y += labelLines.length * 4.5 + 1;
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(55, 65, 81);
+        const valLines = doc.splitTextToSize(toPdfSafe(value || "-"), maxTextW);
+        valLines.forEach((line) => {
+          ensureSpace(5);
+          doc.text(line, margin, y);
+          y += 4.6;
+        });
+        y += 3;
+      }
+
+      // Kop Judul
+      doc.setFillColor(15, 118, 110);
+      doc.rect(margin, 12, maxTextW, 18, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(255, 255, 255);
+      doc.text("LKPD INTERAKTIF LAB MAYA GEOSAINS", margin + 4, 19);
+      doc.setFontSize(9.5);
+      doc.setFont("helvetica", "normal");
+      doc.text(`${APP_CONFIG.schoolName} | ${APP_CONFIG.subject} | ${APP_CONFIG.gradePhase}`, margin + 4, 26);
+      y = 37;
+
+      // Identitas & Topik
+      addQA("Topik Pembelajaran", APP_CONFIG.topic);
+      addQA("Identitas Siswa", `Nama: ${s.name} | Kelas: ${s.kelas} | No. Absen: ${s.absen} | Tanggal: ${s.date}`);
+      addQA("Tanggal Cetak PDF", new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }));
+
+      addHeading("Tujuan Pembelajaran");
+      APP_CONFIG.learningObjectives.forEach((tp) => {
+        addQA(tp.code, tp.text);
+      });
+
+      addHeading("Misi 1 · Temukan Masalah");
+      addQA("Pertanyaan Penyelidikan", appState.misi1.question);
+      addQA("Dugaan Awal (Hipotesis)", appState.misi1.hypothesis);
+      addQA("Prediksi Cepat", appState.misi1.earlyPrediction);
+
+      addHeading("Misi 2 · Pemahaman Konsep");
+      addQA("Skor Menjodohkan Lapisan Bumi", `${appState.misi2.layerScore} / 4 benar`);
+      addQA("Urutan Proses Gempa & Tsunami", appState.misi2.orderCorrect ? "Benar (Tersusun tepat)" : "Belum tepat");
+
+      addHeading("Misi 3 · Lab Maya (Data Simulasi - Model Edukasi SMP)");
+      addQA("Variabel Bebas", appState.misi3.varBebas);
+      addQA("Variabel Terikat", appState.misi3.varTerikat);
+      addQA("Variabel Kontrol", appState.misi3.varKontrol);
+      addQA("Catatan Pengamatan", appState.misi3.observationNote);
+
+      if (typeof doc.autoTable === "function" && appState.misi3.records.length > 0) {
+        ensureSpace(28);
+        doc.autoTable({
+          startY: y,
+          margin: { left: margin, right: margin },
+          head: [["No", "Laju (cm/th)", "Lereng", "Hujan", "Patahan", "Mag", "FK", "Status", "Longsor (rb m3)", "Tsunami (m)"]],
+          body: appState.misi3.records.map((r, idx) => [
+            idx + 1,
+            r.plateSpeed,
+            `${r.slopeAngle} deg`,
+            `${r.rainSaturation}%`,
+            r.faultType === "laut" ? "Dasar Laut" : "Darat",
+            r.magnitude.toFixed(2),
+            r.fk.toFixed(2),
+            r.slopeStatus,
+            r.landslideVolume.toFixed(1),
+            r.tsunamiHeight.toFixed(1)
+          ]),
+          styles: { fontSize: 7.5, cellPadding: 2 },
+          headStyles: { fillColor: [15, 118, 110] }
+        });
+        y = doc.lastAutoTable.finalY + 8;
+      }
+
+      addHeading("Misi 4 · Olah Data & Grafik Simulasi");
+      if (chartCanvas) {
+        ensureSpace(64);
+        const imgData = chartCanvas.toDataURL("image/png");
+        doc.addImage(imgData, "PNG", margin, y, maxTextW, 56);
+        y += 61;
+      }
+      addQA("Interpretasi Pola Lereng Merapi", appState.misi4.patternSlope);
+      addQA("Perbandingan Patahan Darat vs Dasar Laut", appState.misi4.patternFault);
+
+      addHeading("Misi 5 · Rancangan Solusi & Kampanye Mitigasi");
+      const stratNames = appState.misi5.strategies
+        .map((id) => (APP_CONFIG.mitigationStrategies.find((x) => x.id === id) || {}).label || id)
+        .join("; ");
+      addQA("Strategi Rekayasa Dipilih", stratNames);
+      addQA("Alasan Ilmiah", appState.misi5.scientificReason);
+      addQA("Prediksi Dampak", appState.misi5.impactPrediction);
+      addQA("Judul Kampanye", appState.misi5.campaignTitle);
+      addQA("Aksi Mitigasi (Pra / Saat / Pasca)", `Sebelum: ${appState.misi5.actionPre} | Saat: ${appState.misi5.actionDuring} | Sesudah: ${appState.misi5.actionPost}`);
+
+      addHeading("Misi 6 · Kesimpulan & Refleksi");
+      addQA("Kesimpulan Terhadap Hipotesis", appState.misi6.hypothesisReview);
+      addQA("Kaitan Kehidupan Sehari-hari", appState.misi6.dailyConnection);
+      addQA("Refleksi & Tingkat Pemahaman", `${appState.misi6.confidenceRating} — ${appState.misi6.reflectionText}`);
+
+      addHeading("Misi 7 & 8 · Evaluasi, Skor & Lencana");
+      const earnedNames = badges.filter((b) => b.earned).map((b) => b.title).join(", ") || "-";
+      addQA("Skor Evaluasi Akhir", `${appState.misi7.score} / 100 | Total Poin: ${points} | Level: ${levelTitle}`);
+      addQA("Lencana Diraih", `${earnedCount}/7 (${earnedNames})`);
+      addQA("Catatan Ilmiah", "Seluruh angka tabel dan grafik di atas merupakan data simulasi edukasi jenjang SMP (bukan pengukuran lapangan real-time).");
+
+      const safeName = (s.name || "Siswa").trim().replace(/[^a-zA-Z0-9_-]+/g, "_");
+      const filename = `LKPD_${APP_CONFIG.topicSlug}_${safeName}.pdf`;
+      doc.save(filename);
+      playSuccessChime();
+      showToast(`Berhasil mengunduh ${filename}`);
+    }
+
+    /* =========================================================================
+       BAGIAN 9: RENDER CONTROLLER & INISIALISASI GLOBAL
+       ========================================================================= */
+    function renderStageBody() {
+      const container = document.getElementById("stageContainer");
+      const idx = appState.currentStage;
+      if (idx === 0) container.innerHTML = renderStage0();
+      else if (idx === 1) container.innerHTML = renderStage1();
+      else if (idx === 2) container.innerHTML = renderStage2();
+      else if (idx === 3) container.innerHTML = renderStage3();
+      else if (idx === 4) container.innerHTML = renderStage4();
+      else if (idx === 5) container.innerHTML = renderStage5();
+      else if (idx === 6) container.innerHTML = renderStage6();
+      else if (idx === 7) container.innerHTML = renderStage7();
+      else container.innerHTML = renderStage8();
+
+      if (idx === 0) bindStage0();
+      else if (idx === 1) bindStage1();
+      else if (idx === 2) bindStage2();
+      else if (idx === 3) bindStage3();
+      else if (idx === 4) bindStage4();
+      else if (idx === 5) bindStage5();
+      else if (idx === 6) bindStage6();
+      else if (idx === 7) bindStage7();
+      else bindStage8();
+
+      bindFooterButtons();
+    }
+
+    function renderAll() {
+      updateChrome();
+      renderStageBody();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+
+      document.getElementById("btnToggleFont").addEventListener("click", () => {
+        appState.largeText = !appState.largeText;
+        saveState();
+        updateChrome();
+      });
+
+      document.getElementById("btnToggleSound").addEventListener("click", () => {
+        appState.soundEnabled = !appState.soundEnabled;
+        saveState();
+        updateChrome();
+        if (appState.soundEnabled) playTone(520, 0.08, "sine");
+      });
+
+      const modal = document.getElementById("resetModal");
+      document.getElementById("btnOpenReset").addEventListener("click", () => {
+        modal.classList.add("open");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        modal.classList.remove("open");
+        try { localStorage.removeItem(APP_CONFIG.storageKey); } catch (e) {}
+        appState = createInitialState();
+        saveState();
+        syncBackgroundMusic(true);
+        renderAll();
+        showToast("LKPD telah diatur ulang dari awal.");
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>

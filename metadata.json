@@ -1,0 +1,6 @@
+{
+  "name": "Lab Maya Geosains: Dinamika Bumi & Gunung Merapi",
+  "description": "Media pembelajaran interaktif berbasis STEM/STEAM untuk IPA & Geografi SMP Kelas 8 (SMP Negeri 10 Jember) dengan Lab Maya 3D-isometrik pergerakan lempeng, patahan, longsor Merapi, gempa, tsunami, dan ekspor LKPD PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
